@@ -254,6 +254,15 @@ score_long <- function(stats) {
     ungroup()
 }
 
+# Scores each category on the same scale as the MBI: 50 = average, 100 = ideal.
+# Dividing by the category's total weight is what puts them on that scale, and it
+# means the MBI is the weighted average (50/30/20) of the three category scores.
+score_pillars <- function(long) {
+  long |>
+    group_by(team, pillar) |>
+    summarise(score = 50 + sum(points) / sum(weight), .groups = "drop")
+}
+
 # Returns one row per team, best score first
 score_season <- function(stats) {
   scores <- score_long(stats) |> group_by(team) |> summarise(mbi = 50 + sum(points))
@@ -312,12 +321,21 @@ header_cell <- function(label, class = "") {
 build_leaderboard <- function(year, stats, all_years) {
   scored <- score_season(stats)
   long   <- score_long(stats)
+  pillar_scores <- score_pillars(long)
 
   rows <- vapply(seq_len(nrow(scored)), function(i) {
     t     <- scored[i, ]
     cells <- long[long$team == t$team, ]          # already in mbi_weights order
+    scores <- pillar_scores[pillar_scores$team == t$team, ]
     stat_cells <- sprintf('<td class="%s" data-value="%.5f">%s</td>', shade(cells$z), cells$value,
                           sub("-", "&minus;", sprintf("%.1f", 100 * cells$value)))
+
+    # Add each category's score after its last stat
+    pillar_cells <- vapply(unique(cells$pillar), function(p) {
+      score <- scores$score[scores$pillar == p]
+      collapse(c(stat_cells[cells$pillar == p],
+                 sprintf('<td class="score" data-value="%.5f">%.1f</td>', score, score)))
+    }, character(1))
     collapse(c(
       "<tr>",
       sprintf('<td class="rank" data-value="%d">%d</td>', t$rank, t$rank),
@@ -325,7 +343,7 @@ build_leaderboard <- function(year, stats, all_years) {
               t$name, t$name, t$team),
       sprintf('<td data-value="%d">%d</td>', as.integer(c(t$w, t$l)), as.integer(c(t$w, t$l))),
       sprintf('<td data-value="%.5f">%s</td>', t$net_rating, sub("-", "&minus;", sprintf("%+.1f", t$net_rating))),
-      stat_cells,
+      pillar_cells,
       sprintf('<td class="mbi" data-value="%.5f">%.1f</td>', t$mbi, t$mbi),
       "</tr>"))
   }, character(1))
@@ -333,7 +351,8 @@ build_leaderboard <- function(year, stats, all_years) {
   pillars <- mbi_weights |>
     mutate(pillar = factor(pillar, unique(pillar))) |>
     group_by(pillar) |>
-    summarise(n = n(), weight = sum(weight))
+    summarise(n = n() + 1, weight = sum(weight),      # + 1 for the category score column
+              headers = collapse(c(header_cell(label), header_cell("Score", "score"))))
 
   season_links <- vapply(rev(all_years), function(y) {
     if (y == year) sprintf('<span aria-current="page">%s</span>', season_label(y))
@@ -371,7 +390,8 @@ build_leaderboard <- function(year, stats, all_years) {
 <div><dt>FT%</dt><dd>Free throws made out of free throws taken.</dd></div>
 <div><dt>Opp paint share</dt><dd>Share of opponents' shots that come from the paint.</dd></div>
 <div><dt>Opp transition rate</dt><dd>Share of opponents' possessions that come in transition.</dd></div>
-<div><dt>MBI</dt><dd>50 is an average team that season. 100 means at least two standard deviations better than average in all nine stats.</dd></div>
+<div><dt>Score</dt><dd>How the team rates in that category alone, on the same scale as the MBI. Each stat counts by its weight within the category.</dd></div>
+<div><dt>MBI</dt><dd>The average of the three category scores, weighted 50, 30 and 20. 50 is an average team that season. 100 means at least two standard deviations better than average in all nine stats.</dd></div>
 </dl>
 </section>
 </main>
@@ -380,12 +400,12 @@ build_leaderboard <- function(year, stats, all_years) {
     season  = season_label(year),
     when    = if (year == current_season) paste0("Regular season through ", nice_date(through), ".")
               else "Full regular season.",
-    groups  = collapse(sprintf('<th scope="colgroup" colspan="%d" class="p%d">%s <b>%s</b></th>',
+    groups  = collapse(sprintf('<th scope="colgroup" colspan="%.0f" class="p%d">%s <b>%s</b></th>',
                                pillars$n, seq_len(nrow(pillars)), pillars$pillar, pct_text(pillars$weight))),
     headers = collapse(c(
       header_cell("#", "rank"), header_cell("Team", "team"),
       header_cell("W"), header_cell("L"), header_cell("Net rating"),
-      header_cell(mbi_weights$label), header_cell("MBI", "mbi"))),
+      pillars$headers, header_cell("MBI", "mbi"))),
     rows    = collapse(rows))
 
   writeLines(
@@ -449,6 +469,7 @@ build_index <- function(all_stats) {
 <section class="how">
 <h2>How a team gets its number</h2>
 <p>Each stat is compared with the league average that season and measured in standard deviations, capped at two in either direction so one extreme number can't carry a team. Those are weighted, added up, and put on a scale where 50 is average and 100 is the ideal.</p>
+<p>Every team also gets a score on that scale for each of the three categories, and its MBI is their weighted average: 50% possessionmaxxing, 30% offense and 20% defense.</p>
 <p>The MBI measures how a team plays, not how good it is. Apart from free throws, no part of it is simply whether shots go in, and net rating isn't included. A bad team can score well by playing the right way badly.</p>
 <p>Scores compare teams within a season. A 70 in one year isn't automatically better than a 65 in another, because the league average moves.</p>
 </section>
