@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mazzullaball Index</title>
+<meta name="description" content="Ranking every NBA team by how closely it plays to Joe Mazzulla's ideal.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<header class="intro">
+<h1>Mazzullaball Index</h1>
+<p class="lede">Which NBA team plays the most like Joe Mazzulla's perfect one? The MBI scores all 30 on the things his Celtics chase: extra possessions, more threes, and nothing easy at the other end.</p>
+</header>
+
+<section>
+<h2>What goes into the score</h2>
+<p>Nine stats, sized here by how much each one counts.</p>
+<div class="floor">
+<div class="panel p1" style="flex-grow:50"><h3>Possessionmaxxing</h3><div class="tiles">
+<div class="row"><div class="tile" style="flex-grow:12.5"><b>12.5%</b><strong>OREB%</strong><span>Grab your own misses</span></div><div class="tile" style="flex-grow:12.5"><b>12.5%</b><strong>TOV%</strong><span>Keep the ball</span></div></div><div class="row"><div class="tile" style="flex-grow:12.5"><b>12.5%</b><strong>Opp OREB%</strong><span>End their possessions with a rebound</span></div><div class="tile" style="flex-grow:12.5"><b>12.5%</b><strong>Opp TOV%</strong><span>Take the ball away</span></div></div></div></div>
+<div class="panel p2" style="flex-grow:30"><h3>Offensive possession efficiency</h3><div class="tiles">
+<div class="row" style="flex-grow:20"><div class="tile" style="flex-grow:20"><b>20%</b><strong>3PA rate</strong><span>Turn possessions into threes</span></div></div><div class="row" style="flex-grow:10"><div class="tile" style="flex-grow:7"><b>7%</b><strong>Mismatch hunting</strong><span>Go at the weak defender</span></div><div class="tile" style="flex-grow:3"><b>3%</b><strong>FT%</strong></div></div></div></div>
+<div class="panel p3" style="flex-grow:20"><h3>Defensive possession efficiency</h3><div class="tiles">
+<div class="row" style="flex-grow:15"><div class="tile" style="flex-grow:15"><b>15%</b><strong>Opp paint share</strong><span>Keep them out of the lane</span></div></div><div class="row" style="flex-grow:5"><div class="tile" style="flex-grow:5"><b>5%</b><strong>Opp transition rate</strong><span>Get back</span></div></div></div></div>
+</div>
+</section>
+
+<section>
+<h2>Leaderboards by season</h2>
+<div class="seasons">
+<a class="season now" href="seasons/2026-27.html">
+<h3>2026-27</h3>
+<p>In progress, through December 25, 2026</p>
+<ol><li><span>Boston Celtics</span><b>77.2</b></li>
+<li><span>Charlotte Hornets</span><b>64.6</b></li>
+<li><span>New York Knicks</span><b>64.4</b></li></ol>
+</a>
+<a class="season" href="seasons/2025-26.html">
+<h3>2025-26</h3>
+<p>Final</p>
+<ol><li><span>Boston Celtics</span><b>73.7</b></li>
+<li><span>Oklahoma City Thunder</span><b>69.1</b></li>
+<li><span>New York Knicks</span><b>69.0</b></li></ol>
+</a>
+<a class="season" href="seasons/2024-25.html">
+<h3>2024-25</h3>
+<p>Final</p>
+<ol><li><span>Oklahoma City Thunder</span><b>71.7</b></li>
+<li><span>Golden State Warriors</span><b>71.2</b></li>
+<li><span>Boston Celtics</span><b>69.9</b></li></ol>
+</a>
+<a class="season" href="seasons/2023-24.html">
+<h3>2023-24</h3>
+<p>Final</p>
+<ol><li><span>Boston Celtics</span><b>68.4</b></li>
+<li><span>Sacramento Kings</span><b>65.0</b></li>
+<li><span>Miami Heat</span><b>62.5</b></li></ol>
+</a>
+<a class="season" href="seasons/2022-23.html">
+<h3>2022-23</h3>
+<p>Final</p>
+<ol><li><span>Miami Heat</span><b>69.7</b></li>
+<li><span>Boston Celtics</span><b>66.4</b></li>
+<li><span>Toronto Raptors</span><b>64.4</b></li></ol>
+</a>
+</div>
+</section>
+
+<section class="how">
+<h2>How a team gets its number</h2>
+<p>Each stat is compared with the league average that season and measured in standard deviations, capped at two in either direction so one extreme number can't carry a team. Those are weighted, added up, and put on a scale where 50 is average and 100 is the ideal.</p>
+<p>The MBI measures how a team plays, not how good it is. Apart from free throws, no part of it is simply whether shots go in, and net rating isn't included. A bad team can score well by playing the right way badly.</p>
+<p>Scores compare teams within a season. A 70 in one year isn't automatically better than a 65 in another, because the league average moves.</p>
+</section>
+<footer><p>Data from ESPN and NBA Stats through hoopR and the SportsDataverse. A fan project, not affiliated with the NBA, the Boston Celtics or Joe Mazzulla.</p></footer>
+</main>
+</body>
+</html>
