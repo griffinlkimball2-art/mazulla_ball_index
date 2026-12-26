@@ -1,0 +1,133 @@
+@font-face {
+  font-family: Archivo; src: url("archivo.woff2") format("woff2");
+  font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
+}
+:root {
+  --ink: #15241c;
+  --soft: #51635a;
+  --line: #d3ddd7;
+  --green: #0b5d3b;
+  --maple: #e6bd7c;
+  --walnut: #63402a;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #fff; color: var(--ink);
+  font: 400 1.0625rem/1.55 Archivo, "Helvetica Neue", Arial, sans-serif;
+}
+main { max-width: 70rem; margin: 0 auto; padding: 0 1.5rem 4rem; }
+main.wide { max-width: 88rem; }
+a { color: var(--green); }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+h1, h2, h3, p, ol, dl, dd { margin: 0; }
+h1 { font-weight: 800; font-stretch: 125%; line-height: 1; letter-spacing: -.025em; text-wrap: balance; }
+h2 { font-size: 1.5rem; font-weight: 750; line-height: 1.2; margin-bottom: .5rem; }
+.lede { max-width: 40rem; }
+
+/* Home */
+.intro { padding: 4.5rem 0 3.5rem; }
+.intro h1 { font-size: clamp(2.5rem, 8.2vw, 6rem); margin-bottom: 1.5rem; }
+.intro .lede { font-size: 1.25rem; line-height: 1.5; }
+main > section { margin-bottom: 4rem; }
+
+/* The nine stats as a parquet floor: area = weight */
+.floor { display: flex; gap: 6px; height: 27rem; margin-top: 1.5rem; }
+.panel { flex-basis: 0; min-width: 0; display: flex; flex-direction: column; }
+.panel h3 { font-size: 1rem; line-height: 1.25; font-weight: 650; min-height: calc(2.5em + .5rem); display: flex; align-items: flex-end; padding-bottom: .5rem; }
+.tiles, .tiles .row { flex: 1 1 0; display: flex; gap: 3px; min-height: 0; }
+.tiles { flex-direction: column; }
+.tile {
+  flex-basis: 0; min-width: 0; overflow: hidden; /* no padding here, so area stays true to weight */
+  display: flex; flex-direction: column; line-height: 1.25;
+}
+.tile > * { margin-inline: .8rem; }
+.tile > :last-child { margin-bottom: .75rem; }
+.tile b { margin-top: .75rem; font-size: 1.5rem; font-weight: 750; font-stretch: 112%; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile strong { font-weight: 650; margin-top: auto; }
+.tile span { font-size: .9375rem; }
+.panel .tile { background-size: 100% 100%; }
+.p1 .tile { background-color: var(--green); color: #fff; --seam: rgb(255 255 255 / .1); }
+.p2 .tile { background-color: var(--maple); color: var(--ink); --seam: rgb(99 64 42 / .16); }
+.p3 .tile { background-color: var(--walnut); color: #fff; --seam: rgb(255 255 255 / .1); }
+.row .tile { background-image: repeating-linear-gradient(90deg, transparent 0 22px, var(--seam) 22px 23px); }
+.row:nth-child(odd) .tile:nth-child(even), .row:nth-child(even) .tile:nth-child(odd) {
+  background-image: repeating-linear-gradient(0deg, transparent 0 22px, var(--seam) 22px 23px);
+}
+
+/* Season cards */
+.seasons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1.25rem; }
+.season { display: block; padding: 1.1rem 1.2rem 1.2rem; border: 1px solid var(--line); border-top: 6px solid var(--maple); color: inherit; text-decoration: none; }
+.season:hover { border-color: var(--green); }
+.season h3 { font-size: 1.5rem; font-weight: 750; font-stretch: 112%; line-height: 1.2; }
+.season p { color: var(--soft); font-size: .9375rem; margin-bottom: .75rem; }
+.season ol { list-style: none; padding: 0; font-size: .9375rem; }
+.season li { display: flex; justify-content: space-between; gap: .75rem; padding: .2rem 0; }
+.season li b { font-variant-numeric: tabular-nums; }
+.season.now { grid-column: 1 / -1; background: var(--green); border-color: var(--green); color: #fff; padding: 1.75rem; display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; }
+.season.now:hover { background: #084a2f; }
+.season.now h3 { font-size: 3rem; line-height: 1; align-self: end; }
+.season.now p { color: #d5e6dc; font-size: 1rem; margin: .5rem 0 0; grid-column: 1; }
+.season.now ol { grid-column: 2; grid-row: 1 / span 2; font-size: 1.125rem; }
+.how p { max-width: 42rem; margin-bottom: 1rem; }
+footer { border-top: 1px solid var(--line); padding-top: 1.25rem; color: var(--soft); font-size: .9375rem; }
+
+/* Leaderboard */
+.bar { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between; align-items: center; padding: .9rem 1.5rem; background: var(--green); color: #fff; }
+.bar a { color: #fff; }
+.bar :focus-visible { outline-color: #fff; }
+.home { font-weight: 750; font-stretch: 112%; text-decoration: none; }
+.bar nav { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; font-size: .9375rem; }
+.bar [aria-current] { font-weight: 750; border-bottom: 3px solid var(--maple); }
+.wide h1 { font-size: clamp(2rem, 5vw, 3.25rem); margin: 2.5rem 0 1rem; }
+.key { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 1rem 0; font-size: .9375rem; color: var(--soft); }
+.key i { display: inline-block; width: 1rem; height: 1rem; margin-right: .45rem; vertical-align: -.15em; }
+.scroll { overflow-x: auto; }
+.board { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.board td, .board tbody th { padding: .45rem .6rem; text-align: right; border-bottom: 1px solid #fff; white-space: nowrap; }
+.board tbody tr > :nth-child(-n+5), .board .mbi { border-bottom-color: var(--line); }
+.board tbody th { text-align: left; font-weight: 600; position: sticky; left: 0; background: #fff; z-index: 1; }
+.board td.rank { color: var(--soft); }
+.board td.mbi { font-weight: 800; font-size: 1.0625rem; }
+.short { display: none; }
+.groups th { font-size: .875rem; font-weight: 600; line-height: 1.2; padding: .45rem .5rem; text-align: left; border-right: 3px solid #fff; }
+.groups b { font-weight: 800; }
+.groups .p1 { background: var(--green); color: #fff; }
+.groups .p2 { background: var(--maple); }
+.groups .p3 { background: var(--walnut); color: #fff; }
+.board thead tr:last-child th { padding: 0; vertical-align: bottom; border-bottom: 2px solid var(--ink); }
+.board thead button {
+  font: inherit; font-size: .875rem; font-weight: 600; line-height: 1.2; color: inherit; background: none; border: 0;
+  width: 100%; min-height: 3.4rem; padding: .5rem .6rem .4rem; text-align: right; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end;
+}
+.board thead button:hover { background: #e9f1ec; }
+.board thead button:focus-visible { outline-offset: -3px; }
+.board thead button::after { content: "\2195"; color: #9aaba2; font-size: .8125rem; line-height: 1.2; }
+.board [aria-sort] button::after { color: var(--green); font-size: 1rem; line-height: 1; }
+.board [aria-sort="descending"] button::after { content: "\2193"; }
+.board [aria-sort="ascending"] button::after { content: "\2191"; }
+.board .team { position: sticky; left: 0; background: #fff; z-index: 2; }
+.board .team button { text-align: left; align-items: flex-start; }
+.g1 { background: #e6f2eb; } .g2 { background: #c9e4d5; } .g3 { background: #a3d1b9; } .g4 { background: #7bbd9b; }
+.b1 { background: #fbf1e0; } .b2 { background: #f5dfba; } .b3 { background: #edcb92; } .b4 { background: #e3b46b; }
+.notes { margin-top: 3rem; }
+.notes dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 1.1rem 2.5rem; margin-top: 1rem; }
+.notes dt { font-weight: 700; }
+.notes dd { color: var(--soft); font-size: 1rem; }
+
+@media (max-width: 60rem) { .seasons { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 48rem) {
+  main { padding: 0 1rem 3rem; }
+  .intro { padding: 2.75rem 0 2.5rem; }
+  .floor { flex-direction: column; height: auto; gap: 1.25rem; }
+  .panel { flex: none; }
+  .panel h3 { min-height: 0; }
+  .panel .tiles { flex: none; }
+  .p1 .tiles { height: 16rem; } .p2 .tiles { height: 19rem; } .p3 .tiles { height: 23.5rem; }
+  .season.now { grid-template-columns: 1fr; padding: 1.25rem; }
+  .season.now ol { grid-column: 1; grid-row: auto; margin-top: 1rem; }
+  .full { display: none; } .short { display: inline; }
+  .board td.rank, .board th.rank { display: none; }
+}
+@media (max-width: 32rem) { .seasons { grid-template-columns: 1fr; } }
