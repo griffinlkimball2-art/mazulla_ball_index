@@ -145,7 +145,7 @@ footer { border-top: 1px solid var(--line); padding-top: 1.25rem; color: var(--s
   .board td, .board tbody th { padding-inline: .4rem; }
   .board thead button { font-size: .8125rem; padding-inline: .4rem; }
 }
-@media (max-width: 60rem) { .seasons { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 60rem) { .floor { height: 36rem; } .seasons { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 48rem) {
   main { padding: 0 1rem 3rem; }
   .intro { padding: 2.75rem 0 2.5rem; }
@@ -153,7 +153,7 @@ footer { border-top: 1px solid var(--line); padding-top: 1.25rem; color: var(--s
   .panel { flex: none; }
   .panel h3 { min-height: 0; }
   .panel .tiles { flex: none; }
-  .p1 .tiles { height: 16rem; } .p2 .tiles { height: 19rem; } .p3 .tiles { height: 23.5rem; }
+  .p1 .tiles { height: 16rem; } .p2 .tiles { height: 21rem; } .p3 .tiles { height: 23.5rem; }
   .season.now { grid-template-columns: 1fr; padding: 1.25rem; }
   .season.now ol { grid-column: 1; grid-row: auto; margin-top: 1rem; }
   .full { display: none; } .short { display: inline; }
