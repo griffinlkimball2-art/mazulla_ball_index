@@ -1,4 +1,4 @@
-# Mazzullaball Index (MBI) v4
+# Mazzulla Ball Index (MBI) v4
 # Scores all 30 NBA teams on how closely they play to Joe Mazzulla's ideal, then
 # builds the website: index.html plus one leaderboard page per season.
 #
@@ -29,11 +29,11 @@ mbi_weights <- tribble(
   "tov_pct",         "TOV%",                   0.125,         -1, "Possessionmaxxing",
   "opp_oreb_pct",    "Opp OREB%",              0.125,         -1, "Possessionmaxxing",
   "opp_tov_pct",     "Opp TOV%",               0.125,          1, "Possessionmaxxing",
-  "fg3a_rate",       "3PA rate",               0.20,           1, "Offensive possession efficiency",
-  "hunting",         "Mismatch hunting",       0.07,           1, "Offensive possession efficiency",
-  "ft_pct",          "FT%",                    0.03,           1, "Offensive possession efficiency",
-  "opp_paint_share", "Opp paint share",        0.15,          -1, "Defensive possession efficiency",
-  "opp_trans_rate",  "Opp transition rate",    0.05,          -1, "Defensive possession efficiency"
+  "fg3a_rate",       "3PA Rate",               0.20,           1, "Offensive Possession Efficiency",
+  "hunting",         "Mismatch Hunting",       0.07,           1, "Offensive Possession Efficiency",
+  "ft_pct",          "FT%",                    0.03,           1, "Offensive Possession Efficiency",
+  "opp_paint_share", "Opp Paint Share",        0.15,          -1, "Defensive Possession Efficiency",
+  "opp_trans_rate",  "Opp Transition Rate",    0.05,          -1, "Defensive Possession Efficiency"
 )
 stopifnot(isTRUE(all.equal(sum(mbi_weights$weight), 1)))
 
@@ -361,14 +361,14 @@ build_leaderboard <- function(year, stats, all_years) {
 
   through <- max(as.Date(stats$through))
   body <- fill(r"(<header class="bar">
-<a class="home" href="../index.html">Mazzullaball Index</a>
+<a class="home" href="../index.html">Mazzulla Ball Index</a>
 <nav aria-label="Seasons">{{seasons}}</nav>
 </header>
 <main class="wide">
-<h1>{{season}} leaderboard</h1>
+<h1>{{season}} Leaderboard</h1>
 <p class="lede">{{when}} Click any column heading to sort by it, and click again to reverse the order.</p>
 <div class="key"><span><i class="g3"></i>Closer to the ideal than average</span><span><i class="b3"></i>Further from it</span></div>
-<div class="scroll" tabindex="0" role="region" aria-label="{{season}} leaderboard">
+<div class="scroll" tabindex="0" role="region" aria-label="{{season}} Leaderboard">
 <table class="board">
 <thead>
 <tr class="groups"><td class="rank"></td><td colspan="4"></td>{{groups}}<td></td></tr>
@@ -380,16 +380,16 @@ build_leaderboard <- function(year, stats, all_years) {
 </table>
 </div>
 <section class="notes">
-<h2>Reading the columns</h2>
+<h2>Reading the Columns</h2>
 <dl>
-<div><dt>Net rating</dt><dd>Points scored minus points allowed per 100 possessions, estimated from box scores. It isn't part of the MBI.</dd></div>
+<div><dt>Net Rating</dt><dd>Points scored minus points allowed per 100 possessions, estimated from box scores. It isn't part of the MBI.</dd></div>
 <div><dt>OREB% and Opp OREB%</dt><dd>Share of available offensive rebounds grabbed, by the team and by its opponents.</dd></div>
 <div><dt>TOV% and Opp TOV%</dt><dd>Turnovers per 100 possessions, by the team and by its opponents.</dd></div>
-<div><dt>3PA rate</dt><dd>Share of the team's shots that are threes.</dd></div>
-<div><dt>Mismatch hunting</dt><dd>How much more often perimeter players attack as the perimeter defender on them gets weaker. A 7.0 means about 7% more often for each standard step.</dd></div>
+<div><dt>3PA Rate</dt><dd>Share of the team's shots that are threes.</dd></div>
+<div><dt>Mismatch Hunting</dt><dd>How much more often perimeter players attack as the perimeter defender on them gets weaker. A 7.0 means about 7% more often for each standard step.</dd></div>
 <div><dt>FT%</dt><dd>Free throws made out of free throws taken.</dd></div>
-<div><dt>Opp paint share</dt><dd>Share of opponents' shots that come from the paint.</dd></div>
-<div><dt>Opp transition rate</dt><dd>Share of opponents' possessions that come in transition.</dd></div>
+<div><dt>Opp Paint Share</dt><dd>Share of opponents' shots that come from the paint.</dd></div>
+<div><dt>Opp Transition Rate</dt><dd>Share of opponents' possessions that come in transition.</dd></div>
 <div><dt>Score</dt><dd>How the team rates in that category alone, on the same scale as the MBI. Each stat counts by its weight within the category.</dd></div>
 <div><dt>MBI</dt><dd>The average of the three category scores, weighted 50, 30 and 20. 50 is an average team that season. 100 means at least two standard deviations better than average in all nine stats.</dd></div>
 </dl>
@@ -404,13 +404,13 @@ build_leaderboard <- function(year, stats, all_years) {
                                pillars$n, seq_len(nrow(pillars)), pillars$pillar, pct_text(pillars$weight))),
     headers = collapse(c(
       header_cell("#", "rank"), header_cell("Team", "team"),
-      header_cell("W"), header_cell("L"), header_cell("Net rating"),
+      header_cell("W"), header_cell("L"), header_cell("Net Rating"),
       pillars$headers, header_cell("MBI", "mbi"))),
     rows    = collapse(rows))
 
   writeLines(
-    page(paste(season_label(year), "Mazzullaball Index"),
-         paste("All 30 NBA teams ranked by the Mazzullaball Index,", season_label(year)), "../", body),
+    page(paste(season_label(year), "Mazzulla Ball Index"),
+         paste("All 30 NBA teams ranked by the Mazzulla Ball Index,", season_label(year)), "../", body),
     file.path("seasons", paste0(season_label(year), ".html")), useBytes = TRUE)
 }
 
@@ -442,32 +442,32 @@ build_index <- function(all_stats) {
 
   body <- fill(r"(<main>
 <header class="intro">
-<h1>Mazzullaball Index</h1>
+<h1>Mazzulla Ball Index</h1>
 <p class="lede">Which NBA team plays the most like Joe Mazzulla's perfect one? The MBI scores all 30 on the things his Celtics chase: extra possessions, more threes, and nothing easy at the other end.</p>
 </header>
 
 <section>
-<h2>What goes into the score</h2>
+<h2>What Goes Into the Score</h2>
 <p>Nine stats, sized here by how much each one counts.</p>
 <div class="floor">
 <div class="panel p1" style="flex-grow:50"><h3>Possessionmaxxing</h3><div class="tiles">
 <div class="row">{{oreb}}{{tov}}</div><div class="row">{{opp_oreb}}{{opp_tov}}</div></div></div>
-<div class="panel p2" style="flex-grow:30"><h3>Offensive possession efficiency</h3><div class="tiles">
+<div class="panel p2" style="flex-grow:30"><h3>Offensive Possession Efficiency</h3><div class="tiles">
 <div class="row" style="flex-grow:{{g1}}">{{three}}</div><div class="row" style="flex-grow:{{g2}}">{{hunt}}{{ft}}</div></div></div>
-<div class="panel p3" style="flex-grow:20"><h3>Defensive possession efficiency</h3><div class="tiles">
+<div class="panel p3" style="flex-grow:20"><h3>Defensive Possession Efficiency</h3><div class="tiles">
 <div class="row" style="flex-grow:{{g3}}">{{paint}}</div><div class="row" style="flex-grow:{{g4}}">{{trans}}</div></div></div>
 </div>
 </section>
 
 <section>
-<h2>Leaderboards by season</h2>
+<h2>Leaderboards by Season</h2>
 <div class="seasons">
 {{cards}}
 </div>
 </section>
 
 <section class="how">
-<h2>How a team gets its number</h2>
+<h2>How a Team Gets Its Number</h2>
 <p>Each stat is compared with the league average that season and measured in standard deviations, capped at two in either direction so one extreme number can't carry a team. Those are weighted, added up, and put on a scale where 50 is average and 100 is the ideal.</p>
 <p>Every team also gets a score on that scale for each of the three categories, and its MBI is their weighted average: 50% possessionmaxxing, 30% offense and 20% defense.</p>
 <p>The MBI measures how a team plays, not how good it is. Apart from free throws, no part of it is simply whether shots go in, and net rating isn't included. A bad team can score well by playing the right way badly.</p>
@@ -488,7 +488,7 @@ build_index <- function(all_stats) {
     g3 = 100 * w[["opp_paint_share"]], g4 = 100 * w[["opp_trans_rate"]],
     cards    = collapse(cards))
 
-  writeLines(page("Mazzullaball Index",
+  writeLines(page("Mazzulla Ball Index",
                   "Ranking every NBA team by how closely it plays to Joe Mazzulla's ideal.", "", body),
              "index.html", useBytes = TRUE)
 }
