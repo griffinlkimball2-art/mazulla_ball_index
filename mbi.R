@@ -512,11 +512,13 @@ build_index <- function(all_stats) {
 <img src="assets/mazzulla.jpg" width="960" height="672" alt="Celtics coach Joe Mazzulla talking to his team on the sideline">
 <figcaption>Photo: <a href="https://commons.wikimedia.org/wiki/File:Celtics_at_Wizards_2024-12-046_(cropped)_(cropped).jpg">Hameltion</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons. Cropped.</figcaption>
 </figure>
+<div class="next">
+<h2 id="score">What Goes Into the Score</h2>
+<p>Nine stats, sized here by how much each one counts. Click any of them to see how it's calculated.</p>
+</div>
 </header>
 
-<section>
-<h2>What Goes Into the Score</h2>
-<p>Nine stats, sized here by how much each one counts. Click any of them to see how it's calculated.</p>
+<section aria-labelledby="score">
 <div class="floor">
 <div class="panel p1" style="flex-grow:50"><h3>Possessionmaxxing</h3><div class="tiles">
 <div class="row">{{oreb}}{{tov}}</div><div class="row">{{opp_oreb}}{{opp_tov}}</div></div></div>
