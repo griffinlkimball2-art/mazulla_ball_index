@@ -29,10 +29,14 @@ h2 { font-size: 1.5rem; font-weight: 750; line-height: 1.2; margin-bottom: .5rem
 .intro { padding: 4.5rem 0 0; }
 .intro h1 { font-size: clamp(2.5rem, 7.4vw, 5.7rem); margin-bottom: 1.5rem; }
 .intro .lede { font-size: 1.25rem; line-height: 1.5; }
-/* Photo on the right, beside both the intro and the heading for the stats below it */
-.intro { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; grid-template-rows: auto auto 1fr; column-gap: 3rem; align-items: start; }
+/* Photo on the right, beside the intro, the quote and the heading for the stats below it */
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; grid-template-rows: auto auto auto 1fr; column-gap: 3rem; align-items: start; }
 .intro h1 { grid-column: 1 / -1; }
-.intro figure { grid-column: 2; grid-row: 2 / span 2; margin: .4rem 0 0; }
+.intro figure { grid-column: 2; grid-row: 2 / span 3; margin: .4rem 0 0; }
+.quote { margin: 1.75rem 0 0; }
+.quote p { max-width: 36rem; color: var(--green); font-size: 1.375rem; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.quote div { margin-top: .5rem; color: var(--soft); font-size: .875rem; line-height: 1.4; }
+.quote a { color: inherit; }
 .intro .next { align-self: end; padding-top: 2rem; }
 .intro .next p { text-wrap: balance; }
 .intro img { display: block; width: 100%; height: auto; }

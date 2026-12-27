@@ -507,11 +507,15 @@ build_index <- function(all_stats) {
   body <- fill(r"(<main>
 <header class="intro">
 <h1>Mazzulla Ball Index</h1>
-<p class="lede">Which NBA team plays the most like Joe Mazzulla's perfect one? The MBI scores all 30 on the things his Celtics chase: extra possessions, more threes, and nothing easy at the other end.</p>
+<p class="lede">Which NBA team plays the most like Joe Mazzulla's ideal squad? The MBI scores all 30 on the things his Celtics chase: extra possessions, more threes, and nothing easy at the other end.</p>
 <figure>
 <img src="assets/mazzulla.jpg" width="960" height="672" alt="Celtics coach Joe Mazzulla talking to his team on the sideline">
 <figcaption>Photo: <a href="https://commons.wikimedia.org/wiki/File:Celtics_at_Wizards_2024-12-046_(cropped)_(cropped).jpg">Hameltion</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons. Cropped.</figcaption>
 </figure>
+<blockquote class="quote">
+<p>&ldquo;We're all going to be dead soon, and it really doesn't matter anymore, so there's zero pressure.&rdquo;</p>
+<div>Joe Mazzulla, on the pressure facing the 2024-25 Celtics (<a href="https://www.nbcsportsboston.com/nba/boston-celtics/joe-mazzulla-pressure/659476/">NBC Sports Boston</a>)</div>
+</blockquote>
 <div class="next">
 <h2 id="score">What Goes Into the Score</h2>
 <p>Nine stats, sized here by how much each one counts. Click any of them to see how it's calculated.</p>
@@ -541,7 +545,7 @@ build_index <- function(all_stats) {
 <h2>How a Team Gets Its Number</h2>
 <p>Each stat is compared with the league average that season and measured in standard deviations, capped at two in either direction so one extreme number can't carry a team. Those are weighted, added up, and put on a scale where 50 is average and 100 is the ideal.</p>
 <p>Every team also gets a score on that scale for each of the three categories, and its MBI is their weighted average: 50% possessionmaxxing, 30% offense and 20% defense.</p>
-<p>The MBI measures how a team plays, not how good it is. Apart from free throws, no part of it is simply whether shots go in, and net rating isn't included. A bad team can score well by playing the right way badly.</p>
+<p>The MBI measures how a team plays, not how good it is. Apart from free throws, no part of it is simply whether shots go in, and net rating isn't included. A bad team can score well by playing the Mazzulla way ineffectively.</p>
 <p>Scores compare teams within a season. A 70 in one year isn't automatically better than a 65 in another, because the league average moves.</p>
 </section>
 <footer><p>Data from ESPN and NBA Stats through hoopR and the SportsDataverse. A fan project, not affiliated with the NBA, the Boston Celtics or Joe Mazzulla.</p></footer>
