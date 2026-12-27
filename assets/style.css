@@ -40,7 +40,10 @@ main > section { margin-bottom: 4rem; }
 .tile {
   flex-basis: 0; min-width: 0; overflow: hidden; /* no padding here, so area stays true to weight */
   display: flex; flex-direction: column; line-height: 1.25;
+  font-size: inherit; font-family: inherit; text-align: left; border: 0; padding: 0; cursor: pointer;
 }
+.tile:hover strong { text-decoration: underline; text-underline-offset: .15em; }
+.tile:focus-visible { outline-color: currentColor; outline-offset: -5px; }
 .tile > * { margin-inline: .8rem; }
 .tile > :last-child { margin-bottom: .75rem; }
 .tile b { margin-top: .75rem; font-size: 1.5rem; font-weight: 750; font-stretch: 112%; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -54,6 +57,25 @@ main > section { margin-bottom: 4rem; }
 .row:nth-child(odd) .tile:nth-child(even), .row:nth-child(even) .tile:nth-child(odd) {
   background-image: repeating-linear-gradient(0deg, transparent 0 22px, var(--seam) 22px 23px);
 }
+
+/* Pop-ups explaining each stat */
+.popup { width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; overscroll-behavior: contain; padding: 0; border: 0; color: var(--ink); background: #fff; }
+.popup::backdrop { background: rgb(21 36 28 / .55); }
+.popup header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 1.1rem .75rem 1.1rem 1.5rem; }
+.popup .p1 { background: var(--green); color: #fff; } .popup .p2 { background: var(--maple); } .popup .p3 { background: var(--walnut); color: #fff; }
+.popup h3 { font-size: 1.375rem; font-weight: 750; line-height: 1.2; }
+.popup header p { margin-top: .2rem; }
+.popup button { flex: none; width: 2.75rem; height: 2.75rem; margin-top: -.5rem; border: 0; background: none; color: inherit; font: 400 1.75rem/1 Archivo, Arial, sans-serif; cursor: pointer; }
+.popup button:focus-visible { outline-color: currentColor; outline-offset: -5px; }
+.popup .text { padding: 1.5rem; }
+.popup .text > * + * { margin-top: .9rem; }
+.popup ol { padding-left: 1.4rem; } .popup li + li { margin-top: .5rem; }
+.formula { display: flex; flex-direction: column; width: fit-content; margin-inline: auto; text-align: center; font-weight: 650; line-height: 1.35; }
+.formula span:first-child { padding: 0 .75rem .45rem; border-bottom: 2px solid var(--ink); }
+.formula span:last-child { padding: .45rem .75rem 0; }
+.popup .formula + * { margin-top: 1.4rem; }
+.better { color: var(--soft); font-size: .9375rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* Season cards */
 .seasons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1.25rem; }

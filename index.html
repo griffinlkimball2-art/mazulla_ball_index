@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mazzulla Ball Index</title>
 <meta name="description" content="Ranking every NBA team by how closely it plays to Joe Mazzulla's ideal.">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=bbec426c">
 </head>
 <body>
 <main>
@@ -16,15 +16,60 @@
 
 <section>
 <h2>What Goes Into the Score</h2>
-<p>Nine stats, sized here by how much each one counts.</p>
+<p>Nine stats, sized here by how much each one counts. Click any of them to see how it's calculated.</p>
 <div class="floor">
 <div class="panel p1" style="flex-grow:50"><h3>Possessionmaxxing</h3><div class="tiles">
-<div class="row"><div class="tile" style="flex-grow:12.5"><b>12.5%</b><strong>OREB%</strong><span>Grab your own misses</span></div><div class="tile" style="flex-grow:12.5"><b>12.5%</b><strong>TOV%</strong><span>Keep the ball</span></div></div><div class="row"><div class="tile" style="flex-grow:12.5"><b>12.5%</b><strong>Opp OREB%</strong><span>End their possessions with a rebound</span></div><div class="tile" style="flex-grow:12.5"><b>12.5%</b><strong>Opp TOV%</strong><span>Take the ball away</span></div></div></div></div>
+<div class="row"><button type="button" class="tile" popovertarget="about-oreb_pct" style="flex-grow:12.5"><b>12.5%</b><strong>OREB%</strong><span>Grab your own misses</span></button><button type="button" class="tile" popovertarget="about-tov_pct" style="flex-grow:12.5"><b>12.5%</b><strong>TOV%</strong><span>Keep the ball</span></button></div><div class="row"><button type="button" class="tile" popovertarget="about-opp_oreb_pct" style="flex-grow:12.5"><b>12.5%</b><strong>Opp OREB%</strong><span>End their possessions with a rebound</span></button><button type="button" class="tile" popovertarget="about-opp_tov_pct" style="flex-grow:12.5"><b>12.5%</b><strong>Opp TOV%</strong><span>Take the ball away</span></button></div></div></div>
 <div class="panel p2" style="flex-grow:30"><h3>Offensive Possession Efficiency</h3><div class="tiles">
-<div class="row" style="flex-grow:20"><div class="tile" style="flex-grow:20"><b>20%</b><strong>3PA Rate</strong><span>Turn possessions into threes</span></div></div><div class="row" style="flex-grow:10"><div class="tile" style="flex-grow:7"><b>7%</b><strong>Mismatch Hunting</strong><span>Go at the weak defender</span></div><div class="tile" style="flex-grow:3"><b>3%</b><strong>FT%</strong></div></div></div></div>
+<div class="row" style="flex-grow:20"><button type="button" class="tile" popovertarget="about-fg3a_rate" style="flex-grow:20"><b>20%</b><strong>3PA Rate</strong><span>Turn possessions into threes</span></button></div><div class="row" style="flex-grow:10"><button type="button" class="tile" popovertarget="about-hunting" style="flex-grow:7"><b>7%</b><strong>Mismatch Hunting</strong><span>Go at the weak defender</span></button><button type="button" class="tile" popovertarget="about-ft_pct" style="flex-grow:3"><b>3%</b><strong>FT%</strong></button></div></div></div>
 <div class="panel p3" style="flex-grow:20"><h3>Defensive Possession Efficiency</h3><div class="tiles">
-<div class="row" style="flex-grow:15"><div class="tile" style="flex-grow:15"><b>15%</b><strong>Opp Paint Share</strong><span>Keep them out of the lane</span></div></div><div class="row" style="flex-grow:5"><div class="tile" style="flex-grow:5"><b>5%</b><strong>Opp Transition Rate</strong><span>Get back</span></div></div></div></div>
+<div class="row" style="flex-grow:15"><button type="button" class="tile" popovertarget="about-opp_paint_share" style="flex-grow:15"><b>15%</b><strong>Opp Paint Share</strong><span>Keep them out of the lane</span></button></div><div class="row" style="flex-grow:5"><button type="button" class="tile" popovertarget="about-opp_trans_rate" style="flex-grow:5"><b>5%</b><strong>Opp Transition Rate</strong><span>Get back</span></button></div></div></div>
 </div>
+<dialog popover class="popup" id="about-oreb_pct" aria-labelledby="title-oreb_pct">
+<header class="p1"><div><h3 id="title-oreb_pct">Offensive Rebound Percentage</h3><p>12.5% of the MBI</p></div>
+<button type="button" popovertarget="about-oreb_pct" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
+<div class="text"><p class="formula"><span>Offensive rebounds</span><span class="sr"> divided by </span><span>Offensive rebounds + opponents' defensive rebounds</span></p><p>The bottom is every rebound up for grabs on the team's own misses. The result is the share it got back.</p><p class="better">Higher is better. Uses season totals, not an average of each game.</p></div>
+</dialog>
+<dialog popover class="popup" id="about-tov_pct" aria-labelledby="title-tov_pct">
+<header class="p1"><div><h3 id="title-tov_pct">Turnover Percentage</h3><p>12.5% of the MBI</p></div>
+<button type="button" popovertarget="about-tov_pct" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
+<div class="text"><p class="formula"><span>Turnovers</span><span class="sr"> divided by </span><span>Possessions</span></p><p>Possessions are estimated from the box score as FGA + 0.44 &times; FTA &minus; OREB + TOV. The 0.44 is there because many free throws don't end a possession, like the first of two.</p><p>Team turnovers, such as shot clock violations, count.</p><p class="better">Lower is better. Uses season totals, not an average of each game.</p></div>
+</dialog>
+<dialog popover class="popup" id="about-opp_oreb_pct" aria-labelledby="title-opp_oreb_pct">
+<header class="p1"><div><h3 id="title-opp_oreb_pct">Opponent Offensive Rebound Percentage</h3><p>12.5% of the MBI</p></div>
+<button type="button" popovertarget="about-opp_oreb_pct" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
+<div class="text"><p class="formula"><span>Opponents' offensive rebounds</span><span class="sr"> divided by </span><span>Opponents' offensive rebounds + the team's defensive rebounds</span></p><p>The same calculation as OREB%, at the other end. It's the share of opponents' misses that they got back.</p><p class="better">Lower is better. Uses season totals, not an average of each game.</p></div>
+</dialog>
+<dialog popover class="popup" id="about-opp_tov_pct" aria-labelledby="title-opp_tov_pct">
+<header class="p1"><div><h3 id="title-opp_tov_pct">Opponent Turnover Percentage</h3><p>12.5% of the MBI</p></div>
+<button type="button" popovertarget="about-opp_tov_pct" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
+<div class="text"><p class="formula"><span>Opponents' turnovers</span><span class="sr"> divided by </span><span>Opponents' possessions</span></p><p>Opponents' possessions are estimated the same way as in TOV%: FGA + 0.44 &times; FTA &minus; OREB + TOV, using the opponents' numbers.</p><p class="better">Higher is better. Uses season totals, not an average of each game.</p></div>
+</dialog>
+<dialog popover class="popup" id="about-fg3a_rate" aria-labelledby="title-fg3a_rate">
+<header class="p2"><div><h3 id="title-fg3a_rate">Three-Point Attempt Rate</h3><p>20% of the MBI</p></div>
+<button type="button" popovertarget="about-fg3a_rate" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
+<div class="text"><p class="formula"><span>Three-point attempts</span><span class="sr"> divided by </span><span>All field goal attempts</span></p><p>This only counts how often a team shoots threes. Whether they go in doesn't matter.</p><p class="better">Higher is better. Uses season totals, not an average of each game.</p></div>
+</dialog>
+<dialog popover class="popup" id="about-hunting" aria-labelledby="title-hunting">
+<header class="p2"><div><h3 id="title-hunting">Mismatch Hunting</h3><p>7% of the MBI</p></div>
+<button type="button" popovertarget="about-hunting" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
+<div class="text"><p>Do a team's perimeter players attack more when a weaker perimeter defender is on them?</p><ol><li>Take every matchup between two perimeter players. Anyone listed at center, even part of the time, is left out.</li><li>Count attacks, meaning shots, trips to the line and turnovers.</li><li>Rate each defender by how many more points players score on him than they usually do, over that season and the one before. A team's own games don't count toward the ratings used for it, and defenders with few attacks against them are pulled toward average.</li><li>Compare each defender with the others the team faced in that game.</li><li>Measure how much a player's attacks rise above his usual rate as the defender gets weaker.</li></ol><p>A 7.0 means about 7% more attacks for each standard deviation weaker the defender is. A negative number means fewer.</p><p class="better">Higher is better.</p></div>
+</dialog>
+<dialog popover class="popup" id="about-ft_pct" aria-labelledby="title-ft_pct">
+<header class="p2"><div><h3 id="title-ft_pct">Free Throw Percentage</h3><p>3% of the MBI</p></div>
+<button type="button" popovertarget="about-ft_pct" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
+<div class="text"><p class="formula"><span>Free throws made</span><span class="sr"> divided by </span><span>Free throws attempted</span></p><p>The only one of the nine stats that directly measures whether a team's shots go in.</p><p class="better">Higher is better. Uses season totals, not an average of each game.</p></div>
+</dialog>
+<dialog popover class="popup" id="about-opp_paint_share" aria-labelledby="title-opp_paint_share">
+<header class="p3"><div><h3 id="title-opp_paint_share">Opponent Paint Share</h3><p>15% of the MBI</p></div>
+<button type="button" popovertarget="about-opp_paint_share" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
+<div class="text"><p class="formula"><span>Opponents' shots from the paint</span><span class="sr"> divided by </span><span>All opponents' field goal attempts</span></p><p>The paint is the full lane, 16 feet wide and 19 feet out from the baseline, including the restricted area. Shot locations come from the play-by-play.</p><p>Missed heaves at the end of quarters are left out from 2025-26 on, when the NBA stopped counting them as shots.</p><p class="better">Lower is better. Uses season totals, not an average of each game.</p></div>
+</dialog>
+<dialog popover class="popup" id="about-opp_trans_rate" aria-labelledby="title-opp_trans_rate">
+<header class="p3"><div><h3 id="title-opp_trans_rate">Opponent Transition Rate</h3><p>5% of the MBI</p></div>
+<button type="button" popovertarget="about-opp_trans_rate" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
+<div class="text"><p class="formula"><span>Opponents' transition possessions</span><span class="sr"> divided by </span><span>All opponents' possessions</span></p><p>A possession is in transition when the first shot goes up within 8 seconds. It has to start from a rebound, a live-ball turnover or a made basket. Possessions after a timeout or other stoppage never count, and neither do ones that end without a shot.</p><p class="better">Lower is better. Uses season totals, not an average of each game.</p></div>
+</dialog>
 </section>
 
 <section>

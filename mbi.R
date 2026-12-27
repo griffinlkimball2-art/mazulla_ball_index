@@ -298,12 +298,14 @@ page <- function(title, description, root, body) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
-<link rel="stylesheet" href="{{root}}assets/style.css">
+<link rel="stylesheet" href="{{root}}assets/style.css?v={{version}}">
 </head>
 <body>
 {{body}}
 </body>
-</html>)", title = title, description = description, root = root, body = body)
+</html>)", title = title, description = description, root = root, body = body,
+     # Changes whenever style.css does, so browsers don't keep using an old copy
+     version = substr(tools::md5sum("assets/style.css"), 1, 8))
 }
 
 # ---- Leaderboard page --------------------------------------------------------
@@ -416,12 +418,73 @@ build_leaderboard <- function(year, stats, all_years) {
 
 # ---- Home page ---------------------------------------------------------------
 
+# What each stat's pop-up says. top and bottom are the two halves of its fraction.
+# If you change how a stat is calculated in Part 2, update its text here too.
+stat_help <- tribble(
+  ~stat, ~full_name, ~top, ~bottom, ~detail,
+
+  "oreb_pct", "Offensive Rebound Percentage",
+  "Offensive rebounds", "Offensive rebounds + opponents' defensive rebounds",
+  "<p>The bottom is every rebound up for grabs on the team's own misses. The result is the share it got back.</p>",
+
+  "tov_pct", "Turnover Percentage",
+  "Turnovers", "Possessions",
+  "<p>Possessions are estimated from the box score as FGA + 0.44 &times; FTA &minus; OREB + TOV. The 0.44 is there because many free throws don't end a possession, like the first of two.</p><p>Team turnovers, such as shot clock violations, count.</p>",
+
+  "opp_oreb_pct", "Opponent Offensive Rebound Percentage",
+  "Opponents' offensive rebounds", "Opponents' offensive rebounds + the team's defensive rebounds",
+  "<p>The same calculation as OREB%, at the other end. It's the share of opponents' misses that they got back.</p>",
+
+  "opp_tov_pct", "Opponent Turnover Percentage",
+  "Opponents' turnovers", "Opponents' possessions",
+  "<p>Opponents' possessions are estimated the same way as in TOV%: FGA + 0.44 &times; FTA &minus; OREB + TOV, using the opponents' numbers.</p>",
+
+  "fg3a_rate", "Three-Point Attempt Rate",
+  "Three-point attempts", "All field goal attempts",
+  "<p>This only counts how often a team shoots threes. Whether they go in doesn't matter.</p>",
+
+  "hunting", "Mismatch Hunting",
+  "", "",
+  "<p>Do a team's perimeter players attack more when a weaker perimeter defender is on them?</p><ol><li>Take every matchup between two perimeter players. Anyone listed at center, even part of the time, is left out.</li><li>Count attacks, meaning shots, trips to the line and turnovers.</li><li>Rate each defender by how many more points players score on him than they usually do, over that season and the one before. A team's own games don't count toward the ratings used for it, and defenders with few attacks against them are pulled toward average.</li><li>Compare each defender with the others the team faced in that game.</li><li>Measure how much a player's attacks rise above his usual rate as the defender gets weaker.</li></ol><p>A 7.0 means about 7% more attacks for each standard deviation weaker the defender is. A negative number means fewer.</p>",
+
+  "ft_pct", "Free Throw Percentage",
+  "Free throws made", "Free throws attempted",
+  "<p>The only one of the nine stats that directly measures whether a team's shots go in.</p>",
+
+  "opp_paint_share", "Opponent Paint Share",
+  "Opponents' shots from the paint", "All opponents' field goal attempts",
+  "<p>The paint is the full lane, 16 feet wide and 19 feet out from the baseline, including the restricted area. Shot locations come from the play-by-play.</p><p>Missed heaves at the end of quarters are left out from 2025-26 on, when the NBA stopped counting them as shots.</p>",
+
+  "opp_trans_rate", "Opponent Transition Rate",
+  "Opponents' transition possessions", "All opponents' possessions",
+  "<p>A possession is in transition when the first shot goes up within 8 seconds. It has to start from a rebound, a live-ball turnover or a made basket. Possessions after a timeout or other stoppage never count, and neither do ones that end without a shot.</p>"
+)
+stopifnot(setequal(stat_help$stat, mbi_weights$stat))
+
+# One hidden pop-up per stat. A tile opens the pop-up whose id matches its popovertarget.
+build_popups <- function() {
+  info    <- left_join(mbi_weights, stat_help, by = "stat")
+  formula <- ifelse(info$top == "", "", sprintf(
+    '<p class="formula"><span>%s</span><span class="sr"> divided by </span><span>%s</span></p>',
+    info$top, info$bottom))
+  better  <- paste0(ifelse(info$direction == 1, "Higher", "Lower"), " is better.",
+                    ifelse(info$top == "", "", " Uses season totals, not an average of each game."))
+  collapse(sprintf(
+    r"(<dialog popover class="popup" id="about-%s" aria-labelledby="title-%s">
+<header class="p%d"><div><h3 id="title-%s">%s</h3><p>%s of the MBI</p></div>
+<button type="button" popovertarget="about-%s" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
+<div class="text">%s%s<p class="better">%s</p></div>
+</dialog>)",
+    info$stat, info$stat, match(info$pillar, unique(info$pillar)), info$stat, info$full_name,
+    pct_text(info$weight), info$stat, formula, info$detail, better))
+}
+
 build_index <- function(all_stats) {
   w    <- setNames(mbi_weights$weight, mbi_weights$stat)
   tile <- function(stat, text) {
     row <- mbi_weights[mbi_weights$stat == stat, ]
-    sprintf('<div class="tile" style="flex-grow:%s"><b>%s</b><strong>%s</strong>%s</div>',
-            100 * row$weight, pct_text(row$weight), row$label,
+    sprintf('<button type="button" class="tile" popovertarget="about-%s" style="flex-grow:%s"><b>%s</b><strong>%s</strong>%s</button>',
+            stat, 100 * row$weight, pct_text(row$weight), row$label,
             if (text == "") "" else paste0("<span>", text, "</span>"))
   }
 
@@ -448,7 +511,7 @@ build_index <- function(all_stats) {
 
 <section>
 <h2>What Goes Into the Score</h2>
-<p>Nine stats, sized here by how much each one counts.</p>
+<p>Nine stats, sized here by how much each one counts. Click any of them to see how it's calculated.</p>
 <div class="floor">
 <div class="panel p1" style="flex-grow:50"><h3>Possessionmaxxing</h3><div class="tiles">
 <div class="row">{{oreb}}{{tov}}</div><div class="row">{{opp_oreb}}{{opp_tov}}</div></div></div>
@@ -457,6 +520,7 @@ build_index <- function(all_stats) {
 <div class="panel p3" style="flex-grow:20"><h3>Defensive Possession Efficiency</h3><div class="tiles">
 <div class="row" style="flex-grow:{{g3}}">{{paint}}</div><div class="row" style="flex-grow:{{g4}}">{{trans}}</div></div></div>
 </div>
+{{popups}}
 </section>
 
 <section>
@@ -486,6 +550,7 @@ build_index <- function(all_stats) {
     trans    = tile("opp_trans_rate", "Get back"),
     g1 = 100 * w[["fg3a_rate"]],       g2 = 100 * (w[["hunting"]] + w[["ft_pct"]]),
     g3 = 100 * w[["opp_paint_share"]], g4 = 100 * w[["opp_trans_rate"]],
+    popups   = build_popups(),
     cards    = collapse(cards))
 
   writeLines(page("Mazzulla Ball Index",
