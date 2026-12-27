@@ -96,7 +96,8 @@ get_team_rates <- function(year) {
     mutate(
       poss         = fga + 0.44 * fta - oreb + tov,
       opp_poss     = opp_fga + 0.44 * opp_fta - opp_oreb + opp_tov,
-      net_rating   = 100 * (pts / poss - opp_pts / opp_poss),
+      # Both teams get about the same number of possessions, so average the two estimates
+      net_rating   = 100 * (pts - opp_pts) / ((poss + opp_poss) / 2),
       oreb_pct     = oreb / (oreb + opp_dreb),
       opp_oreb_pct = opp_oreb / (opp_oreb + dreb),
       tov_pct      = tov / poss,
@@ -384,7 +385,7 @@ build_leaderboard <- function(year, stats, all_years) {
 <section class="notes">
 <h2>Reading the Columns</h2>
 <dl>
-<div><dt>Net Rating</dt><dd>Points scored minus points allowed per 100 possessions, estimated from box scores. It isn't part of the MBI.</dd></div>
+<div><dt>Net Rating</dt><dd>Points scored minus points allowed per 100 possessions, estimated from box scores, so it can differ a little from the NBA's. It isn't part of the MBI.</dd></div>
 <div><dt>OREB% and Opp OREB%</dt><dd>Share of available offensive rebounds grabbed, by the team and by its opponents.</dd></div>
 <div><dt>TOV% and Opp TOV%</dt><dd>Turnovers per 100 possessions, by the team and by its opponents.</dd></div>
 <div><dt>3PA Rate</dt><dd>Share of the team's shots that are threes.</dd></div>
