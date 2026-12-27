@@ -542,14 +542,21 @@ build_index <- function(all_stats) {
 </section>
 
 <section class="how">
+<div>
 <h2>How a Team Gets Its Number</h2>
 <p>Each stat is compared with the league average that season and measured in standard deviations, capped at two in either direction so one extreme number can't carry a team. Those are weighted, added up, and put on a scale where 50 is average and 100 is the ideal.</p>
 <p>Every team also gets a score on that scale for each of the three categories, and its MBI is their weighted average: 50% possessionmaxxing, 30% offense and 20% defense.</p>
 <p>The MBI measures how a team plays, not how good it is. Apart from free throws, no part of it is simply whether shots go in, and net rating isn't included. A bad team can score well by playing the Mazzulla way ineffectively.</p>
 <p>Scores compare teams within a season. A 70 in one year isn't automatically better than a 65 in another, because the league average moves.</p>
+</div>
+<aside>
+<h3>When Scores Update</h3>
+<p>The {{current}} leaderboard updates once a week, on Mondays, with games through Sunday, so it can be a few days behind. Past seasons are final.</p>
+</aside>
 </section>
 <footer><p>Data from ESPN and NBA Stats through hoopR and the SportsDataverse. A fan project, not affiliated with the NBA, the Boston Celtics or Joe Mazzulla.</p></footer>
 </main>)",
+    current  = season_label(current_season),
     oreb     = tile("oreb_pct", "Get second chances"),
     tov      = tile("tov_pct", "Protect the ball"),
     opp_oreb = tile("opp_oreb_pct", "Close out opponent possessions"),
