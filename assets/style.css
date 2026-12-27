@@ -29,6 +29,12 @@ h2 { font-size: 1.5rem; font-weight: 750; line-height: 1.2; margin-bottom: .5rem
 .intro { padding: 4.5rem 0 3.5rem; }
 .intro h1 { font-size: clamp(2.5rem, 7.4vw, 5.7rem); margin-bottom: 1.5rem; }
 .intro .lede { font-size: 1.25rem; line-height: 1.5; }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; column-gap: 3rem; align-items: start; }
+.intro h1 { grid-column: 1 / -1; }
+.intro figure { margin: .4rem 0 0; }
+.intro img { display: block; width: 100%; height: auto; }
+.intro figcaption { margin-top: .5rem; color: var(--soft); font-size: .8125rem; line-height: 1.4; }
+.intro figcaption a { color: inherit; }
 main > section { margin-bottom: 4rem; }
 
 /* The nine stats as a parquet floor: area = weight */
@@ -145,10 +151,11 @@ footer { border-top: 1px solid var(--line); padding-top: 1.25rem; color: var(--s
   .board td, .board tbody th { padding-inline: .4rem; }
   .board thead button { font-size: .8125rem; padding-inline: .4rem; }
 }
-@media (max-width: 60rem) { .floor { height: 36rem; } .seasons { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 60rem) { .intro { grid-template-columns: minmax(0, 1fr) 18rem; column-gap: 2rem; } .floor { height: 36rem; } .seasons { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 48rem) {
   main { padding: 0 1rem 3rem; }
-  .intro { padding: 2.75rem 0 2.5rem; }
+  .intro { display: block; padding: 2.75rem 0 2.5rem; }
+  .intro figure { margin-top: 1.5rem; }
   .floor { flex-direction: column; height: auto; gap: 1.25rem; }
   .panel { flex: none; }
   .panel h3 { min-height: 0; }
