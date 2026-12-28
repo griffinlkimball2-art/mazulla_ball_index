@@ -150,10 +150,11 @@ get_paint_share <- function(year) {
 }
 
 # ---- Mismatch hunting --------------------------------------------------------
-# Do a team's top three attackers go at mismatches more than usual? Two halves,
-# counted equally:
-#   1. Weak link: do they attack more as the perimeter defender on them gets weaker?
-#   2. Bigs: do they attack bigs more than other teams' top attackers do?
+# Does a team go at mismatches more than usual? Three parts, counted equally:
+#   1. Weak link: do its top three attackers go at a perimeter defender more when he's
+#      weaker?
+#   2. Bigs: do those three attack bigs more than other teams' top attackers do?
+#   3. Switches: do its top two bigs attack more when a perimeter player is on them?
 
 get_matchups <- function(year) {
   read_release(paste0("nba_stats_game_matchups/game_matchups_", year)) |>
@@ -223,7 +224,7 @@ get_hunting <- function(year, matchups) {
     slice_max(total, n = 3, with_ties = FALSE) |>
     select(team, shooter)
 
-  # Half 1: % more attacks for each SD weaker the perimeter defender is
+  # Part 1: % more attacks for each SD weaker the perimeter defender is
   weak_link <- season |>
     filter(!big) |>
     left_join(ratings, by = c("defender", "team")) |>
@@ -237,7 +238,7 @@ get_hunting <- function(year, matchups) {
     group_by(team) |>
     summarise(weak_link = sum((used - expected) * gap) / sum(expected * gap^2))
 
-  # Half 2: attacks on bigs, compared with what other teams' top attackers do to the
+  # Part 2: attacks on bigs, compared with what other teams' top attackers do to the
   # same big. That cancels out rim protectors, who get drives credited to them just
   # for standing at the basket. The 20 pulls little-used bigs toward the league rate.
   on_bigs <- season |>
@@ -254,9 +255,35 @@ get_hunting <- function(year, matchups) {
     group_by(team) |>
     summarise(attack_bigs = sum(used) / sum(expected * others) - 1)
 
-  # Put both halves on the same scale and average them. 0 = league average.
-  inner_join(weak_link, attack_bigs, by = "team") |>
-    mutate(hunting = (standardize(weak_link) + standardize(attack_bigs)) / 2)
+  # Part 3: how much more a team's top two bigs attack when a perimeter player is on
+  # them than when a big is, as after a switch. Each big is measured against his own
+  # usual rate, so a high-scoring center doesn't lift his team just by shooting a lot.
+  big_attacks <- matchups |>
+    filter(.data$year == .env$year, shooter %in% bigs, poss > 0) |>
+    group_by(team, shooter) |>
+    mutate(total = sum(used), expected = poss * total / sum(poss)) |>
+    ungroup()
+
+  top_two <- big_attacks |>
+    distinct(team, shooter, total) |>
+    group_by(team) |>
+    slice_max(total, n = 2, with_ties = FALSE)
+
+  punish_switch <- big_attacks |>
+    semi_join(top_two, by = c("team", "shooter")) |>
+    mutate(small = !defender %in% bigs) |>
+    group_by(team) |>
+    summarise(
+      punish_switch = (sum(used[small])  / sum(expected[small])) /
+                      (sum(used[!small]) / sum(expected[!small])) - 1
+    )
+
+  # Put the three parts on the same scale and average them. 0 = league average.
+  weak_link |>
+    inner_join(attack_bigs, by = "team") |>
+    inner_join(punish_switch, by = "team") |>
+    mutate(hunting = (standardize(weak_link) + standardize(attack_bigs) +
+                      standardize(punish_switch)) / 3)
 }
 
 # ---- Opponent transition rate ------------------------------------------------
@@ -460,7 +487,7 @@ build_leaderboard <- function(year, stats, all_years) {
 <div><dt>OREB% and Opp OREB%</dt><dd>Share of available offensive rebounds grabbed, by the team and by its opponents. The NBA also counts team rebounds, such as misses that go out of bounds, so its numbers run 4 to 5 points higher.</dd></div>
 <div><dt>TOV% and Opp TOV%</dt><dd>Turnovers per 100 possessions, by the team and by its opponents, using the NBA's official possession counts.</dd></div>
 <div><dt>3PA Rate</dt><dd>Share of the team's shots that are threes.</dd></div>
-<div><dt>Mismatch Hunting</dt><dd>How much a team's top three attackers go at weak perimeter defenders and at bigs, compared with other teams. 0 is average and higher means more hunting. A team well ahead of the league is around +1.0.</dd></div>
+<div><dt>Mismatch Hunting</dt><dd>How much a team's top three attackers go at weak perimeter defenders and at bigs, and how much its own bigs attack smaller defenders, compared with other teams. 0 is average and higher means more hunting. A team well ahead of the league is around +1.0.</dd></div>
 <div><dt>FT%</dt><dd>Free throws made out of free throws taken.</dd></div>
 <div><dt>Opp Paint Share</dt><dd>Share of opponents' shots that come from the paint.</dd></div>
 <div><dt>Opp Transition Rate</dt><dd>Share of opponents' possessions that come in transition.</dd></div>
@@ -517,7 +544,7 @@ stat_help <- tribble(
 
   "hunting", "Mismatch Hunting",
   "", "",
-  "<p>Do a team's top three attackers go looking for mismatches? An attack is a shot, a trip to the line or a turnover. There are two halves, counted equally.</p><ol><li><strong>Weak links.</strong> Every perimeter defender is rated by how many more points players score on him than they usually do, over that season and the one before. Threes count at each shooter's usual percentage, so hot shooting doesn't skew it. The stat then measures how much more a team's attackers go at a defender when he's weaker than the others they faced that game.</li><li><strong>Bigs.</strong> This is how often they attack a big when he's on them, compared with how often other teams' top attackers go at that same big. That way a team gets no credit just for meeting a rim protector at the basket.</li></ol><p>Each half is measured in standard deviations from the league average, and the two are averaged. 0 is average, and a negative number means less hunting than most.</p>",
+  "<p>Does a team go looking for mismatches? An attack is a shot, a trip to the line or a turnover. There are three parts, counted equally. The first two follow the team's top three attackers, not counting bigs.</p><ol><li><strong>Weak links.</strong> Every perimeter defender is rated by how many more points players score on him than they usually do, over that season and the one before. Threes count at each shooter's usual percentage, so hot shooting doesn't skew it. The stat then measures how much more a team's attackers go at a defender when he's weaker than the others they faced that game.</li><li><strong>Opposing bigs.</strong> This is how often they attack a big when he's on them, compared with how often other teams' top attackers go at that same big. That way a team gets no credit just for meeting a rim protector at the basket.</li><li><strong>Bigs on smaller defenders.</strong> This is how much more the team's top two bigs attack when a perimeter player is on them, such as after a switch, than when another big is.</li></ol><p>Each part is measured in standard deviations from the league average, and the three are averaged. 0 is average, and a negative number means less hunting than most.</p>",
 
   "ft_pct", "Free Throw Percentage",
   "Free throws made", "Free throws attempted",
