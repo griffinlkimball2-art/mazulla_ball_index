@@ -1,4 +1,4 @@
-# Mazzulla Ball Index (MBI) v4
+# Mazzulla Ball Index (MBI) v5
 # Scores all 30 NBA teams on how closely they play to Joe Mazzulla's ideal, then
 # builds the website: index.html plus one leaderboard page per season.
 #
@@ -132,8 +132,10 @@ get_paint_share <- function(year) {
 }
 
 # ---- Mismatch hunting --------------------------------------------------------
-# Do a team's perimeter players attack MORE when a weaker perimeter defender is on
-# them than their own usual rate predicts?
+# Do a team's top three attackers go at mismatches more than usual? Two halves,
+# counted equally:
+#   1. Weak link: do they attack more as the perimeter defender on them gets weaker?
+#   2. Bigs: do they attack bigs more than other teams' top attackers do?
 
 get_matchups <- function(year) {
   read_release(paste0("nba_stats_game_matchups/game_matchups_", year)) |>
@@ -144,11 +146,15 @@ get_matchups <- function(year) {
       shooter = as.numeric(off_person_id), defender = as.numeric(def_person_id),
       poss = as.numeric(partial_possessions),
       pts  = as.numeric(player_points),
+      fg3m = as.numeric(matchup_three_pointers_made),
+      fg3a = as.numeric(matchup_three_pointers_attempted),
       used = as.numeric(matchup_field_goals_attempted) +      # shots, FT trips, turnovers
         0.44 * as.numeric(matchup_free_throws_attempted) +
         as.numeric(matchup_turnovers)
     )
 }
+
+standardize <- function(x) (x - mean(x)) / sd(x)
 
 get_hunting <- function(year, matchups) {
   bigs <- bind_rows(
@@ -160,8 +166,16 @@ get_hunting <- function(year, matchups) {
     pull(player_id) |>
     as.numeric()
 
-  perimeter <- matchups |>
-    filter(!shooter %in% bigs, !defender %in% bigs) |>
+  attacks <- matchups |>
+    filter(!shooter %in% bigs) |>
+    mutate(big = defender %in% bigs) |>
+    group_by(shooter) |>
+    # Count threes at the shooter's usual percentage, so defenders aren't graded on
+    # hot or cold shooting. The 100 pulls low-volume shooters toward 36%.
+    mutate(
+      usual_3p = (sum(fg3m) + 0.36 * 100) / (sum(fg3a) + 100),
+      pts      = pts - 3 * fg3m + 3 * usual_3p * fg3a
+    ) |>
     group_by(year, team, shooter) |>
     mutate(
       expected  = poss * sum(used) / sum(poss),              # attacks at his usual rate
@@ -170,30 +184,61 @@ get_hunting <- function(year, matchups) {
     ungroup() |>
     filter(poss > 0)
 
-  # Rate each defender on extra points allowed per attack. Higher = weaker.
+  # Rate each perimeter defender on extra points allowed per attack. Higher = weaker.
   # Subtracting a team's own games means it isn't graded on defenders it made look bad.
   # The + 250 pulls players with few attacks toward average.
-  by_defender <- perimeter |>
-    group_by(defender) |>
-    summarise(all_pts = sum(extra_pts), all_used = sum(used))
-
-  ratings <- perimeter |>
+  ratings <- attacks |>
+    filter(!big) |>
     group_by(defender, team) |>
     summarise(own_pts = sum(extra_pts), own_used = sum(used), .groups = "drop") |>
-    left_join(by_defender, by = "defender") |>
-    mutate(weakness = (all_pts - own_pts) / (all_used - own_used + 250)) |>
+    group_by(defender) |>
+    mutate(weakness = (sum(own_pts) - own_pts) / (sum(own_used) - own_used + 250)) |>
+    ungroup() |>
     select(defender, team, weakness)
 
-  perimeter |>
-    filter(.data$year == .env$year) |>
+  season <- filter(attacks, .data$year == .env$year)
+
+  top_three <- season |>
+    group_by(team, shooter) |>
+    summarise(total = sum(used), .groups = "drop") |>
+    group_by(team) |>
+    slice_max(total, n = 3, with_ties = FALSE) |>
+    select(team, shooter)
+
+  # Half 1: % more attacks for each SD weaker the perimeter defender is
+  weak_link <- season |>
+    filter(!big) |>
     left_join(ratings, by = c("defender", "team")) |>
     group_by(game_id, team) |>
     mutate(gap = weakness - weighted.mean(weakness, poss)) |>  # vs his own teammates
     ungroup() |>
     mutate(gap = gap / sqrt(weighted.mean(gap^2, poss))) |>    # in SDs
+    semi_join(top_three, by = c("team", "shooter")) |>
+    group_by(team, shooter) |>
+    mutate(expected = poss * sum(used) / sum(poss)) |>         # usual vs perimeter players
     group_by(team) |>
-    # Slope: % more attacks for each SD weaker the defender is
-    summarise(hunting = sum((used - expected) * gap) / sum(expected * gap^2))
+    summarise(weak_link = sum((used - expected) * gap) / sum(expected * gap^2))
+
+  # Half 2: attacks on bigs, compared with what other teams' top attackers do to the
+  # same big. That cancels out rim protectors, who get drives credited to them just
+  # for standing at the basket. The 20 pulls little-used bigs toward the league rate.
+  on_bigs <- season |>
+    filter(big) |>
+    semi_join(top_three, by = c("team", "shooter"))
+  league_rate <- sum(on_bigs$used) / sum(on_bigs$expected)
+
+  attack_bigs <- on_bigs |>
+    group_by(defender, team) |>
+    summarise(used = sum(used), expected = sum(expected), .groups = "drop") |>
+    group_by(defender) |>
+    mutate(others = (sum(used) - used + 20 * league_rate) /
+                    (sum(expected) - expected + 20)) |>
+    group_by(team) |>
+    summarise(attack_bigs = sum(used) / sum(expected * others) - 1)
+
+  # Put both halves on the same scale and average them. 0 = league average.
+  inner_join(weak_link, attack_bigs, by = "team") |>
+    mutate(hunting = (standardize(weak_link) + standardize(attack_bigs)) / 2)
 }
 
 # ---- Opponent transition rate ------------------------------------------------
@@ -330,8 +375,11 @@ build_leaderboard <- function(year, stats, all_years) {
     t     <- scored[i, ]
     cells <- long[long$team == t$team, ]          # already in mbi_weights order
     scores <- pillar_scores[pillar_scores$team == t$team, ]
+    # Everything is a percentage except hunting, which is a score where 0 is average
+    shown <- ifelse(cells$stat == "hunting", sprintf("%+.1f", round(cells$value, 1) + 0),
+                    sprintf("%.1f", 100 * cells$value))
     stat_cells <- sprintf('<td class="%s" data-value="%.5f">%s</td>', shade(cells$z), cells$value,
-                          sub("-", "&minus;", sprintf("%.1f", 100 * cells$value)))
+                          sub("-", "&minus;", shown))
 
     # Add each category's score after its last stat
     pillar_cells <- vapply(unique(cells$pillar), function(p) {
@@ -389,7 +437,7 @@ build_leaderboard <- function(year, stats, all_years) {
 <div><dt>OREB% and Opp OREB%</dt><dd>Share of available offensive rebounds grabbed, by the team and by its opponents.</dd></div>
 <div><dt>TOV% and Opp TOV%</dt><dd>Turnovers per 100 possessions, by the team and by its opponents.</dd></div>
 <div><dt>3PA Rate</dt><dd>Share of the team's shots that are threes.</dd></div>
-<div><dt>Mismatch Hunting</dt><dd>How much more often perimeter players attack as the perimeter defender on them gets weaker. A 7.0 means about 7% more often for each standard step.</dd></div>
+<div><dt>Mismatch Hunting</dt><dd>How much a team's top three attackers go at weak perimeter defenders and at bigs, compared with other teams. 0 is average and higher means more hunting. A team well ahead of the league is around +1.0.</dd></div>
 <div><dt>FT%</dt><dd>Free throws made out of free throws taken.</dd></div>
 <div><dt>Opp Paint Share</dt><dd>Share of opponents' shots that come from the paint.</dd></div>
 <div><dt>Opp Transition Rate</dt><dd>Share of opponents' possessions that come in transition.</dd></div>
@@ -446,7 +494,7 @@ stat_help <- tribble(
 
   "hunting", "Mismatch Hunting",
   "", "",
-  "<p>Do a team's perimeter players attack more when a weaker perimeter defender is on them?</p><ol><li>Take every matchup between two perimeter players. Anyone listed at center, even part of the time, is left out.</li><li>Count attacks, meaning shots, trips to the line and turnovers.</li><li>Rate each defender by how many more points players score on him than they usually do, over that season and the one before. A team's own games don't count toward the ratings used for it, and defenders with few attacks against them are pulled toward average.</li><li>Compare each defender with the others the team faced in that game.</li><li>Measure how much a player's attacks rise above his usual rate as the defender gets weaker.</li></ol><p>A 7.0 means about 7% more attacks for each standard deviation weaker the defender is. A negative number means fewer.</p>",
+  "<p>Do a team's top three attackers go looking for mismatches? An attack is a shot, a trip to the line or a turnover. There are two halves, counted equally.</p><ol><li><strong>Weak links.</strong> Every perimeter defender is rated by how many more points players score on him than they usually do, over that season and the one before. Threes count at each shooter's usual percentage, so hot shooting doesn't skew it. The stat then measures how much more a team's attackers go at a defender when he's weaker than the others they faced that game.</li><li><strong>Bigs.</strong> This is how often they attack a big when he's on them, compared with how often other teams' top attackers go at that same big. That way a team gets no credit just for meeting a rim protector at the basket.</li></ol><p>Each half is measured in standard deviations from the league average, and the two are averaged. 0 is average, and a negative number means less hunting than most.</p>",
 
   "ft_pct", "Free Throw Percentage",
   "Free throws made", "Free throws attempted",
