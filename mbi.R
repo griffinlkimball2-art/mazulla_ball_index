@@ -385,9 +385,13 @@ header_cell <- function(label, class = "") {
 }
 
 build_leaderboard <- function(year, stats, all_years) {
-  scored <- score_season(stats)
+  # Scores are shaded like the stats: by standard deviations from that season's average
+  scored <- score_season(stats) |> mutate(mbi_z = standardize(mbi))
   long   <- score_long(stats)
-  pillar_scores <- score_pillars(long)
+  pillar_scores <- score_pillars(long) |>
+    group_by(pillar) |>
+    mutate(z = standardize(score)) |>
+    ungroup()
 
   rows <- vapply(seq_len(nrow(scored)), function(i) {
     t     <- scored[i, ]
@@ -402,8 +406,9 @@ build_leaderboard <- function(year, stats, all_years) {
     # Add each category's score after its last stat
     pillar_cells <- vapply(unique(cells$pillar), function(p) {
       score <- scores$score[scores$pillar == p]
+      color <- shade(scores$z[scores$pillar == p])
       collapse(c(stat_cells[cells$pillar == p],
-                 sprintf('<td class="score" data-value="%.5f">%.1f</td>', score, score)))
+                 sprintf('<td class="score %s" data-value="%.5f">%.1f</td>', color, score, score)))
     }, character(1))
     collapse(c(
       "<tr>",
@@ -413,7 +418,7 @@ build_leaderboard <- function(year, stats, all_years) {
       sprintf('<td data-value="%d">%d</td>', as.integer(c(t$w, t$l)), as.integer(c(t$w, t$l))),
       sprintf('<td data-value="%.5f">%s</td>', t$net_rating, sub("-", "&minus;", sprintf("%+.1f", t$net_rating))),
       pillar_cells,
-      sprintf('<td class="mbi" data-value="%.5f">%.1f</td>', t$mbi, t$mbi),
+      sprintf('<td class="mbi %s" data-value="%.5f">%.1f</td>', shade(t$mbi_z), t$mbi, t$mbi),
       "</tr>"))
   }, character(1))
 
