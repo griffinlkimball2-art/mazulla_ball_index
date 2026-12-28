@@ -616,13 +616,20 @@ build_index <- function(all_stats) {
 <p>Scores compare teams within a season. A 70 in one year isn't automatically better than a 65 in another, because the league average moves.</p>
 </div>
 <aside>
+<div>
 <h3>When Scores Update</h3>
 <p>The {{current}} leaderboard updates once a week, on Mondays, with games through Sunday, so it can be a few days behind. Past seasons are final.</p>
+</div>
+<div>
+<h3>How Far Back It Goes</h3>
+<p>The MBI starts in {{first}}, Joe Mazzulla's first season as head coach of the Celtics.</p>
+</div>
 </aside>
 </section>
 <footer><p>Data from ESPN and NBA Stats through hoopR and the SportsDataverse. A fan project, not affiliated with the NBA, the Boston Celtics or Joe Mazzulla.</p></footer>
 </main>)",
     current  = season_label(current_season),
+    first    = season_label(first_season),
     oreb     = tile("oreb_pct", "Get second chances"),
     tov      = tile("tov_pct", "Protect the ball"),
     opp_oreb = tile("opp_oreb_pct", "Close out opponent possessions"),
