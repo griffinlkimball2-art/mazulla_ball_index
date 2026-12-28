@@ -57,6 +57,29 @@ read_release <- function(path) {
 
 # ---- Record, net rating, and the box score stats -----------------------------
 
+# The NBA's own net ratings and turnovers per counted possession, so they match NBA.com
+get_official <- function(year) {
+  nba <- read_release(paste0("nba_stats_team_season_stats/team_season_stats_", year)) |>
+    filter(season_type == "regular-season", per_mode == "totals")
+  opponents <- nba |>
+    filter(measure_type == "opponent") |>
+    select(team_name, opp_tov, opp_pts)
+
+  official <- nba |>
+    filter(measure_type == "advanced") |>
+    select(name = team_name, net_rating, tov_pct = tm_tov_pct, def_rating) |>
+    left_join(opponents, by = c("name" = "team_name")) |>
+    mutate(across(-name, as.numeric)) |>
+    transmute(
+      name, net_rating, tov_pct,
+      # Defensive rating is points allowed per 100 opponent possessions, so points
+      # divided by rating gives those possessions
+      opp_tov_pct = opp_tov / (100 * opp_pts / def_rating)
+    )
+  if (nrow(official) != 30) stop("Official NBA stats didn't download for ", season_label(year), ".")
+  official
+}
+
 get_team_rates <- function(year) {
   box <- load_nba_team_box(seasons = year) |>
     as_tibble() |>
@@ -70,15 +93,14 @@ get_team_rates <- function(year) {
       ftm  = free_throws_made,
       fta  = free_throws_attempted,
       oreb = offensive_rebounds,
-      dreb = defensive_rebounds,
-      tov  = coalesce(total_turnovers, turnovers)   # includes team turnovers
+      dreb = defensive_rebounds
     )
   if (nrow(box) == 0) stop("Box scores didn't download for ", season_label(year), ".")
 
   # Self-join: put the opponent's numbers on the same row
   opp <- box |>
-    select(game_id, opp_id = team_id, pts, fga, fta, oreb, dreb, tov) |>
-    rename_with(\(x) paste0("opp_", x), c(pts, fga, fta, oreb, dreb, tov))
+    select(game_id, opp_id = team_id, pts, oreb, dreb) |>
+    rename_with(\(x) paste0("opp_", x), c(pts, oreb, dreb))
 
   games <- box |>
     inner_join(opp, by = "game_id", relationship = "many-to-many") |>
@@ -91,20 +113,16 @@ get_team_rates <- function(year) {
     summarise(
       name = last(name), through = max(as.Date(game_date)),
       w = sum(pts > opp_pts), l = sum(pts < opp_pts),
-      across(c(pts:tov, opp_pts:opp_tov), sum), .groups = "drop"
+      across(c(pts:dreb, opp_pts:opp_dreb), sum), .groups = "drop"
     ) |>
     mutate(
-      poss         = fga + 0.44 * fta - oreb + tov,
-      opp_poss     = opp_fga + 0.44 * opp_fta - opp_oreb + opp_tov,
-      # Both teams get about the same number of possessions, so average the two estimates
-      net_rating   = 100 * (pts - opp_pts) / ((poss + opp_poss) / 2),
+      # Players' rebounds only. The NBA's OREB% also counts team rebounds, so it's higher.
       oreb_pct     = oreb / (oreb + opp_dreb),
       opp_oreb_pct = opp_oreb / (opp_oreb + dreb),
-      tov_pct      = tov / poss,
-      opp_tov_pct  = opp_tov / opp_poss,
       fg3a_rate    = fg3a / fga,
       ft_pct       = ftm / fta
-    )
+    ) |>
+    left_join(get_official(year), by = "name")
 }
 
 # ---- Opponent paint share from play-by-play ----------------------------------
@@ -433,9 +451,9 @@ build_leaderboard <- function(year, stats, all_years) {
 <section class="notes">
 <h2>Reading the Columns</h2>
 <dl>
-<div><dt>Net Rating</dt><dd>Points scored minus points allowed per 100 possessions, estimated from box scores, so it can differ a little from the NBA's. It isn't part of the MBI.</dd></div>
-<div><dt>OREB% and Opp OREB%</dt><dd>Share of available offensive rebounds grabbed, by the team and by its opponents.</dd></div>
-<div><dt>TOV% and Opp TOV%</dt><dd>Turnovers per 100 possessions, by the team and by its opponents.</dd></div>
+<div><dt>Net Rating</dt><dd>Points scored minus points allowed per 100 possessions, from the NBA's official stats. It isn't part of the MBI.</dd></div>
+<div><dt>OREB% and Opp OREB%</dt><dd>Share of available offensive rebounds grabbed, by the team and by its opponents. The NBA also counts team rebounds, such as misses that go out of bounds, so its numbers run 4 to 5 points higher.</dd></div>
+<div><dt>TOV% and Opp TOV%</dt><dd>Turnovers per 100 possessions, by the team and by its opponents, using the NBA's official possession counts.</dd></div>
 <div><dt>3PA Rate</dt><dd>Share of the team's shots that are threes.</dd></div>
 <div><dt>Mismatch Hunting</dt><dd>How much a team's top three attackers go at weak perimeter defenders and at bigs, compared with other teams. 0 is average and higher means more hunting. A team well ahead of the league is around +1.0.</dd></div>
 <div><dt>FT%</dt><dd>Free throws made out of free throws taken.</dd></div>
@@ -474,19 +492,19 @@ stat_help <- tribble(
 
   "oreb_pct", "Offensive Rebound Percentage",
   "Offensive rebounds", "Offensive rebounds + opponents' defensive rebounds",
-  "<p>The bottom is every rebound up for grabs on the team's own misses. The result is the share it got back.</p>",
+  "<p>The bottom is every rebound players grabbed on the team's own misses. The result is the share it got back.</p><p>Only rebounds by players count. The NBA's version also includes team rebounds, such as misses that go out of bounds, so its numbers run 4 to 5 points higher.</p>",
 
   "tov_pct", "Turnover Percentage",
   "Turnovers", "Possessions",
-  "<p>Possessions are estimated from the box score as FGA + 0.44 &times; FTA &minus; OREB + TOV. The 0.44 is there because many free throws don't end a possession, like the first of two.</p><p>Team turnovers, such as shot clock violations, count.</p>",
+  "<p>This is the NBA's official number, using its own count of possessions.</p><p>Team turnovers, such as shot clock violations, count.</p>",
 
   "opp_oreb_pct", "Opponent Offensive Rebound Percentage",
   "Opponents' offensive rebounds", "Opponents' offensive rebounds + the team's defensive rebounds",
-  "<p>The same calculation as OREB%, at the other end. It's the share of opponents' misses that they got back.</p>",
+  "<p>The same calculation as OREB%, at the other end. It's the share of opponents' misses that they got back, and again only rebounds by players count.</p>",
 
   "opp_tov_pct", "Opponent Turnover Percentage",
   "Opponents' turnovers", "Opponents' possessions",
-  "<p>Opponents' possessions are estimated the same way as in TOV%: FGA + 0.44 &times; FTA &minus; OREB + TOV, using the opponents' numbers.</p>",
+  "<p>This uses the NBA's official count of opponents' possessions, so it's the same calculation as TOV% at the other end.</p>",
 
   "fg3a_rate", "Three-Point Attempt Rate",
   "Three-point attempts", "All field goal attempts",
