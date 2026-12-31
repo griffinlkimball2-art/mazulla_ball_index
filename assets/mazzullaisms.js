@@ -43,6 +43,9 @@ const mazzullaisms = [
   { quote: "That'll never happen if you don't run back on defense, rebound, execute.", context: "On joining the Celtics' championship coaches", source: "Sports Illustrated", url: "https://www.si.com/nba/joe-mazzulla-celtics-great-answer" },
 ];
 
+// Always shown last, once every quote above has come up
+const finale = { quote: "You get very few chances in life to be great ... just own it.", context: "At half court, after winning the 2024 title", source: "Inc.", url: "https://www.inc.com/bill-murphy-jr/with-10-short-words-after-nba-finals-boston-celtics-coach-joe-mazzulla-just-taught-a-powerful-lesson-in-success.html" };
+
 const box = document.querySelector(".mazz");
 const [text, note] = box.querySelectorAll("p");
 const button = document.createElement("button");
@@ -67,8 +70,7 @@ function shuffle() {
   if (deck.at(-1) === last) deck.reverse(); // don't open with the quote that just closed
 }
 
-function showQuote() {
-  const { quote, context, source, url } = (last = deck.pop());
+function showQuote({ quote, context, source, url }, label) {
   const link = document.createElement("a");
   link.href = url;
   link.textContent = source;
@@ -76,24 +78,17 @@ function showQuote() {
   note.replaceChildren(`${context} (`, link, ")");
   text.hidden = note.hidden = false;
   box.classList.remove("closed");
-  button.textContent = "Get another";
-}
-
-// After the last quote, one send-off before starting over
-function showSendOff() {
-  text.textContent = "Go forth and keep fighting.";
-  note.hidden = true;
-  button.textContent = "Start over";
+  button.textContent = label;
 }
 
 let started = false;
 button.addEventListener("click", () => {
-  if (deck.length > 0) return showQuote();
-  if (started) {
+  if (deck.length === 0 && started) {
     started = false;
-    return showSendOff();
+    return showQuote(finale, "Start over");
   }
+  if (deck.length === 0) shuffle();
   started = true;
-  shuffle();
-  showQuote();
+  last = deck.pop();
+  showQuote(last, "Get another");
 });
