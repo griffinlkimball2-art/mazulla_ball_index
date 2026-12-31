@@ -1,4 +1,4 @@
-# Mazzulla Ball Index (MBI) v5
+# Mazzulla Ball Index (MBI) v6
 # Scores all 30 NBA teams on how closely they play to Joe Mazzulla's ideal, then
 # builds the website: index.html plus one leaderboard page per season.
 #
@@ -30,7 +30,7 @@ mbi_weights <- tribble(
   "opp_oreb_pct",    "Opp OREB%",              0.125,         -1, "Possessionmaxxing",
   "opp_tov_pct",     "Opp TOV%",               0.125,          1, "Possessionmaxxing",
   "fg3a_rate",       "3PA Rate",               0.20,           1, "Offensive Possession Efficiency",
-  "hunting",         "Mismatch Hunting",       0.07,           1, "Offensive Possession Efficiency",
+  "isolation",       "Isolation Scoring",      0.07,           1, "Offensive Possession Efficiency",
   "ft_pct",          "FT%",                    0.03,           1, "Offensive Possession Efficiency",
   "opp_paint_share", "Opp Paint Share",        0.15,          -1, "Defensive Possession Efficiency",
   "opp_trans_rate",  "Opp Transition Rate",    0.05,          -1, "Defensive Possession Efficiency"
@@ -149,166 +149,37 @@ get_paint_share <- function(year) {
     summarise(opp_paint_share = mean(paint, na.rm = TRUE))
 }
 
-# ---- Mismatch hunting --------------------------------------------------------
-# Does a team go at mismatches more than usual? Three parts, counted equally:
-#   1. Weak link: do its top three attackers go at a perimeter defender more when he's
-#      weaker?
-#   2. Bigs: do those three attack bigs more than other teams' top attackers do?
-#   3. Switches: do its top two bigs attack more when a perimeter player is on them?
+# ---- Isolation scoring -------------------------------------------------------
+# Points scored on isolations per 100 plays: how often a team isolates times how many
+# points it scores each time. It's the closest free stat to attacking a mismatch,
+# because a ball handler who gets a switch, resets and then attacks counts as isolating.
+# The points per play are adjusted for the defenses a team has faced.
 
-get_matchups <- function(year) {
-  read_release(paste0("nba_stats_game_matchups/game_matchups_", year)) |>
-    filter(as.numeric(season_type_id) == 2) |>
+get_isolation <- function(year) {
+  read_release(paste0("nba_playtype/nba_playtype_", year)) |>
     transmute(
-      year, game_id = as.character(game_id),
-      team = off_team_tricode, team_nba_id = as.numeric(off_team_id),
-      shooter = as.numeric(off_person_id), defender = as.numeric(def_person_id),
-      poss = as.numeric(partial_possessions),
-      pts  = as.numeric(player_points),
-      fg3m = as.numeric(matchup_three_pointers_made),
-      fg3a = as.numeric(matchup_three_pointers_attempted),
-      used = as.numeric(matchup_field_goals_attempted) +      # shots, FT trips, turnovers
-        0.44 * as.numeric(matchup_free_throws_attempted) +
-        as.numeric(matchup_turnovers)
+      team = nba_abbr(team_abbreviation), team_nba_id = as.numeric(team_id),
+      isolation = off_freq_Isolation * adj_off_ppp_Isolation
     )
-}
-
-standardize <- function(x) (x - mean(x)) / sd(x)
-
-get_hunting <- function(year, matchups) {
-  bigs <- bind_rows(
-    read_release(paste0("nba_stats_rosters/rosters_", year)),
-    read_release(paste0("nba_stats_rosters/rosters_", year - 1))
-  ) |>
-    distinct(player_id, .keep_all = TRUE) |>      # keeps this season's listing first
-    filter(grepl("C", position)) |>               # C, C-F and F-C
-    pull(player_id) |>
-    as.numeric()
-
-  attacks <- matchups |>
-    filter(!shooter %in% bigs) |>
-    mutate(big = defender %in% bigs) |>
-    group_by(shooter) |>
-    # Count threes at the shooter's usual percentage, so defenders aren't graded on
-    # hot or cold shooting. The 100 pulls low-volume shooters toward 36%.
-    mutate(
-      usual_3p = (sum(fg3m) + 0.36 * 100) / (sum(fg3a) + 100),
-      pts      = pts - 3 * fg3m + 3 * usual_3p * fg3a
-    ) |>
-    group_by(year, team, shooter) |>
-    mutate(
-      expected  = poss * sum(used) / sum(poss),              # attacks at his usual rate
-      extra_pts = pts - used * sum(pts) / max(sum(used), 1)  # points above his usual
-    ) |>
-    ungroup() |>
-    filter(poss > 0)
-
-  # Rate each perimeter defender on extra points allowed per attack. Higher = weaker.
-  # Subtracting a team's own games means it isn't graded on defenders it made look bad.
-  # The + 250 pulls players with few attacks toward average.
-  ratings <- attacks |>
-    filter(!big) |>
-    group_by(defender, team) |>
-    summarise(own_pts = sum(extra_pts), own_used = sum(used), .groups = "drop") |>
-    group_by(defender) |>
-    mutate(weakness = (sum(own_pts) - own_pts) / (sum(own_used) - own_used + 250)) |>
-    ungroup() |>
-    select(defender, team, weakness)
-
-  season <- filter(attacks, .data$year == .env$year)
-
-  top_three <- season |>
-    group_by(team, shooter) |>
-    summarise(total = sum(used), .groups = "drop") |>
-    group_by(team) |>
-    slice_max(total, n = 3, with_ties = FALSE) |>
-    select(team, shooter)
-
-  # Part 1: % more attacks for each SD weaker the perimeter defender is
-  weak_link <- season |>
-    filter(!big) |>
-    left_join(ratings, by = c("defender", "team")) |>
-    group_by(game_id, team) |>
-    mutate(gap = weakness - weighted.mean(weakness, poss)) |>  # vs his own teammates
-    ungroup() |>
-    mutate(gap = gap / sqrt(weighted.mean(gap^2, poss))) |>    # in SDs
-    semi_join(top_three, by = c("team", "shooter")) |>
-    group_by(team, shooter) |>
-    mutate(expected = poss * sum(used) / sum(poss)) |>         # usual vs perimeter players
-    group_by(team) |>
-    summarise(weak_link = sum((used - expected) * gap) / sum(expected * gap^2))
-
-  # Part 2: attacks on bigs, compared with what other teams' top attackers do to the
-  # same big. That cancels out rim protectors, who get drives credited to them just
-  # for standing at the basket. The 20 pulls little-used bigs toward the league rate.
-  on_bigs <- season |>
-    filter(big) |>
-    semi_join(top_three, by = c("team", "shooter"))
-  league_rate <- sum(on_bigs$used) / sum(on_bigs$expected)
-
-  attack_bigs <- on_bigs |>
-    group_by(defender, team) |>
-    summarise(used = sum(used), expected = sum(expected), .groups = "drop") |>
-    group_by(defender) |>
-    mutate(others = (sum(used) - used + 20 * league_rate) /
-                    (sum(expected) - expected + 20)) |>
-    group_by(team) |>
-    summarise(attack_bigs = sum(used) / sum(expected * others) - 1)
-
-  # Part 3: how much more a team's top two bigs attack when a perimeter player is on
-  # them than when a big is, as after a switch. Each big is measured against his own
-  # usual rate, so a high-scoring center doesn't lift his team just by shooting a lot.
-  big_attacks <- matchups |>
-    filter(.data$year == .env$year, shooter %in% bigs, poss > 0) |>
-    group_by(team, shooter) |>
-    mutate(total = sum(used), expected = poss * total / sum(poss)) |>
-    ungroup()
-
-  top_two <- big_attacks |>
-    distinct(team, shooter, total) |>
-    group_by(team) |>
-    slice_max(total, n = 2, with_ties = FALSE)
-
-  punish_switch <- big_attacks |>
-    semi_join(top_two, by = c("team", "shooter")) |>
-    mutate(small = !defender %in% bigs) |>
-    group_by(team) |>
-    summarise(
-      punish_switch = (sum(used[small])  / sum(expected[small])) /
-                      (sum(used[!small]) / sum(expected[!small])) - 1
-    )
-
-  # Put the three parts on the same scale and average them. 0 = league average.
-  weak_link |>
-    inner_join(attack_bigs, by = "team") |>
-    inner_join(punish_switch, by = "team") |>
-    mutate(hunting = (standardize(weak_link) + standardize(attack_bigs) +
-                      standardize(punish_switch)) / 3)
 }
 
 # ---- Opponent transition rate ------------------------------------------------
 
-get_transition <- function(year, matchups) {
-  team_ids <- matchups |> filter(.data$year == .env$year) |> distinct(team, team_nba_id)
-
+get_transition <- function(year) {
   read_release(paste0("nba_stats_possessions/nba_possessions_", year)) |>
     filter(grepl("^0*22", game_id), count_as_possession) |>   # 22 = regular season
     group_by(team_nba_id = as.numeric(defense_team_id)) |>
-    summarise(opp_trans_rate = mean(is_transition %in% TRUE)) |>
-    inner_join(team_ids, by = "team_nba_id") |>
-    select(team, opp_trans_rate)
+    summarise(opp_trans_rate = mean(is_transition %in% TRUE))
 }
 
 # ---- Put one season together -------------------------------------------------
 
 calculate_season <- function(year) {
   message("Calculating ", season_label(year), "...")
-  matchups <- bind_rows(get_matchups(year), get_matchups(year - 1))  # two years of defense
-
   stats <- get_team_rates(year) |>
     inner_join(get_paint_share(year), by = "team_id") |>
-    inner_join(get_hunting(year, matchups), by = "team") |>
-    inner_join(get_transition(year, matchups), by = "team") |>
+    inner_join(get_isolation(year), by = "team") |>
+    inner_join(get_transition(year), by = "team_nba_id") |>
     select(team, name, through, w, l, net_rating, all_of(mbi_weights$stat))
 
   stopifnot(nrow(stats) == 30, !anyNA(stats))
@@ -411,6 +282,8 @@ header_cell <- function(label, class = "") {
   sprintf('<th scope="col" class="%s"><button type="button">%s</button></th>', class, label)
 }
 
+standardize <- function(x) (x - mean(x)) / sd(x)
+
 build_leaderboard <- function(year, stats, all_years) {
   # Scores are shaded like the stats: by standard deviations from that season's average
   scored <- score_season(stats) |> mutate(mbi_z = standardize(mbi))
@@ -424,11 +297,9 @@ build_leaderboard <- function(year, stats, all_years) {
     t     <- scored[i, ]
     cells <- long[long$team == t$team, ]          # already in mbi_weights order
     scores <- pillar_scores[pillar_scores$team == t$team, ]
-    # Everything is a percentage except hunting, which is a score where 0 is average
-    shown <- ifelse(cells$stat == "hunting", sprintf("%+.1f", round(cells$value, 1) + 0),
-                    sprintf("%.1f", 100 * cells$value))
+    shown <- sprintf("%.1f", 100 * cells$value)   # percentages, or points per 100 plays
     stat_cells <- sprintf('<td class="%s" data-value="%.5f">%s</td>', shade(cells$z), cells$value,
-                          sub("-", "&minus;", shown))
+                          shown)
 
     # Add each category's score after its last stat
     pillar_cells <- vapply(unique(cells$pillar), function(p) {
@@ -487,7 +358,7 @@ build_leaderboard <- function(year, stats, all_years) {
 <div><dt>OREB% and Opp OREB%</dt><dd>Share of available offensive rebounds grabbed, by the team and by its opponents. The NBA also counts team rebounds, such as misses that go out of bounds, so its numbers run 4 to 5 points higher.</dd></div>
 <div><dt>TOV% and Opp TOV%</dt><dd>Turnovers per 100 possessions, by the team and by its opponents, using the NBA's official possession counts.</dd></div>
 <div><dt>3PA Rate</dt><dd>Share of the team's shots that are threes.</dd></div>
-<div><dt>Mismatch Hunting</dt><dd>How much a team's top three attackers go at weak perimeter defenders and at bigs, and how much its own bigs attack smaller defenders, compared with other teams. 0 is average and higher means more hunting. A team well ahead of the league is around +1.0.</dd></div>
+<div><dt>Isolation Scoring</dt><dd>Points the team scores on isolations per 100 plays. It counts both how often a team isolates and how well it scores when it does.</dd></div>
 <div><dt>FT%</dt><dd>Free throws made out of free throws taken.</dd></div>
 <div><dt>Opp Paint Share</dt><dd>Share of opponents' shots that come from the paint.</dd></div>
 <div><dt>Opp Transition Rate</dt><dd>Share of opponents' possessions that come in transition.</dd></div>
@@ -542,9 +413,9 @@ stat_help <- tribble(
   "Three-point attempts", "All field goal attempts",
   "<p>This only counts how often a team shoots threes. Whether they go in doesn't matter.</p>",
 
-  "hunting", "Mismatch Hunting",
-  "", "",
-  "<p>Does a team go looking for mismatches? An attack is a shot, a trip to the line or a turnover. There are three parts, counted equally. The first two follow the team's top three attackers, not counting bigs.</p><ol><li><strong>Weak links.</strong> Every perimeter defender is rated by how many more points players score on him than they usually do, over that season and the one before. Threes count at each shooter's usual percentage, so hot shooting doesn't skew it. The stat then measures how much more a team's attackers go at a defender when he's weaker than the others they faced that game.</li><li><strong>Opposing bigs.</strong> This is how often they attack a big when he's on them, compared with how often other teams' top attackers go at that same big. That way a team gets no credit just for meeting a rim protector at the basket.</li><li><strong>Bigs on smaller defenders.</strong> This is how much more the team's top two bigs attack when a perimeter player is on them, such as after a switch, than when another big is.</li></ol><p>Each part is measured in standard deviations from the league average, and the three are averaged. 0 is average, and a negative number means less hunting than most.</p>",
+  "isolation", "Isolation Scoring",
+  "Points scored on isolations", "All of the team's plays (shown per 100)",
+  "<p>This is the MBI's stand-in for hunting mismatches. A team scores well by isolating often and by scoring when it does.</p><p>A ball handler who comes off a screen, resets and then attacks counts as an isolation, so this includes many of the switches teams hunt for. It misses attacks straight off the screen and mismatches that end in a pass, and it can't tell who was defending.</p><p>Points are adjusted for the defenses a team has faced, and players with only a few isolations are left out, so the numbers won't exactly match NBA.com's isolation page.</p>",
 
   "ft_pct", "Free Throw Percentage",
   "Free throws made", "Free throws attempted",
@@ -625,7 +496,7 @@ build_index <- function(all_stats) {
 <div class="panel p1" style="flex-grow:50"><h3>Possessionmaxxing</h3><div class="tiles">
 <div class="row">{{oreb}}{{tov}}</div><div class="row">{{opp_oreb}}{{opp_tov}}</div></div></div>
 <div class="panel p2" style="flex-grow:30"><h3>Offensive Possession Efficiency</h3><div class="tiles">
-<div class="row" style="flex-grow:{{g1}}">{{three}}</div><div class="row" style="flex-grow:{{g2}}">{{hunt}}{{ft}}</div></div></div>
+<div class="row" style="flex-grow:{{g1}}">{{three}}</div><div class="row" style="flex-grow:{{g2}}">{{iso}}{{ft}}</div></div></div>
 <div class="panel p3" style="flex-grow:20"><h3>Defensive Possession Efficiency</h3><div class="tiles">
 <div class="row" style="flex-grow:{{g3}}">{{paint}}</div><div class="row" style="flex-grow:{{g4}}">{{trans}}</div></div></div>
 </div>
@@ -667,11 +538,11 @@ build_index <- function(all_stats) {
     opp_oreb = tile("opp_oreb_pct", "Close out opponent possessions"),
     opp_tov  = tile("opp_tov_pct", "Take the ball away"),
     three    = tile("fg3a_rate", "Turn possessions into threes"),
-    hunt     = tile("hunting", "Attack the weak defender"),
+    iso      = tile("isolation", "Attack the mismatch"),
     ft       = tile("ft_pct", "Take free points"),
     paint    = tile("opp_paint_share", "Keep them out of the lane"),
     trans    = tile("opp_trans_rate", "Get back on defense"),
-    g1 = 100 * w[["fg3a_rate"]],       g2 = 100 * (w[["hunting"]] + w[["ft_pct"]]),
+    g1 = 100 * w[["fg3a_rate"]],       g2 = 100 * (w[["isolation"]] + w[["ft_pct"]]),
     g3 = 100 * w[["opp_paint_share"]], g4 = 100 * w[["opp_trans_rate"]],
     popups   = build_popups(),
     cards    = collapse(cards))

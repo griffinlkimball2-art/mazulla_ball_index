@@ -31,7 +31,7 @@
 <div class="panel p1" style="flex-grow:50"><h3>Possessionmaxxing</h3><div class="tiles">
 <div class="row"><button type="button" class="tile" popovertarget="about-oreb_pct" style="flex-grow:12.5"><b>12.5%</b><strong>OREB%</strong><span>Get second chances</span></button><button type="button" class="tile" popovertarget="about-tov_pct" style="flex-grow:12.5"><b>12.5%</b><strong>TOV%</strong><span>Protect the ball</span></button></div><div class="row"><button type="button" class="tile" popovertarget="about-opp_oreb_pct" style="flex-grow:12.5"><b>12.5%</b><strong>Opp OREB%</strong><span>Close out opponent possessions</span></button><button type="button" class="tile" popovertarget="about-opp_tov_pct" style="flex-grow:12.5"><b>12.5%</b><strong>Opp TOV%</strong><span>Take the ball away</span></button></div></div></div>
 <div class="panel p2" style="flex-grow:30"><h3>Offensive Possession Efficiency</h3><div class="tiles">
-<div class="row" style="flex-grow:20"><button type="button" class="tile" popovertarget="about-fg3a_rate" style="flex-grow:20"><b>20%</b><strong>3PA Rate</strong><span>Turn possessions into threes</span></button></div><div class="row" style="flex-grow:10"><button type="button" class="tile" popovertarget="about-hunting" style="flex-grow:7"><b>7%</b><strong>Mismatch Hunting</strong><span>Attack the weak defender</span></button><button type="button" class="tile" popovertarget="about-ft_pct" style="flex-grow:3"><b>3%</b><strong>FT%</strong><span>Take free points</span></button></div></div></div>
+<div class="row" style="flex-grow:20"><button type="button" class="tile" popovertarget="about-fg3a_rate" style="flex-grow:20"><b>20%</b><strong>3PA Rate</strong><span>Turn possessions into threes</span></button></div><div class="row" style="flex-grow:10"><button type="button" class="tile" popovertarget="about-isolation" style="flex-grow:7"><b>7%</b><strong>Isolation Scoring</strong><span>Attack the mismatch</span></button><button type="button" class="tile" popovertarget="about-ft_pct" style="flex-grow:3"><b>3%</b><strong>FT%</strong><span>Take free points</span></button></div></div></div>
 <div class="panel p3" style="flex-grow:20"><h3>Defensive Possession Efficiency</h3><div class="tiles">
 <div class="row" style="flex-grow:15"><button type="button" class="tile" popovertarget="about-opp_paint_share" style="flex-grow:15"><b>15%</b><strong>Opp Paint Share</strong><span>Keep them out of the lane</span></button></div><div class="row" style="flex-grow:5"><button type="button" class="tile" popovertarget="about-opp_trans_rate" style="flex-grow:5"><b>5%</b><strong>Opp Transition Rate</strong><span>Get back on defense</span></button></div></div></div>
 </div>
@@ -60,10 +60,10 @@
 <button type="button" popovertarget="about-fg3a_rate" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
 <div class="text"><p class="formula"><span>Three-point attempts</span><span class="sr"> divided by </span><span>All field goal attempts</span></p><p>This only counts how often a team shoots threes. Whether they go in doesn't matter.</p><p class="better">Higher is better. Uses season totals, not an average of each game.</p></div>
 </dialog>
-<dialog popover class="popup" id="about-hunting" aria-labelledby="title-hunting">
-<header class="p2"><div><h3 id="title-hunting">Mismatch Hunting</h3><p>7% of the MBI</p></div>
-<button type="button" popovertarget="about-hunting" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
-<div class="text"><p>Does a team go looking for mismatches? An attack is a shot, a trip to the line or a turnover. There are three parts, counted equally. The first two follow the team's top three attackers, not counting bigs.</p><ol><li><strong>Weak links.</strong> Every perimeter defender is rated by how many more points players score on him than they usually do, over that season and the one before. Threes count at each shooter's usual percentage, so hot shooting doesn't skew it. The stat then measures how much more a team's attackers go at a defender when he's weaker than the others they faced that game.</li><li><strong>Opposing bigs.</strong> This is how often they attack a big when he's on them, compared with how often other teams' top attackers go at that same big. That way a team gets no credit just for meeting a rim protector at the basket.</li><li><strong>Bigs on smaller defenders.</strong> This is how much more the team's top two bigs attack when a perimeter player is on them, such as after a switch, than when another big is.</li></ol><p>Each part is measured in standard deviations from the league average, and the three are averaged. 0 is average, and a negative number means less hunting than most.</p><p class="better">Higher is better.</p></div>
+<dialog popover class="popup" id="about-isolation" aria-labelledby="title-isolation">
+<header class="p2"><div><h3 id="title-isolation">Isolation Scoring</h3><p>7% of the MBI</p></div>
+<button type="button" popovertarget="about-isolation" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
+<div class="text"><p class="formula"><span>Points scored on isolations</span><span class="sr"> divided by </span><span>All of the team's plays (shown per 100)</span></p><p>This is the MBI's stand-in for hunting mismatches. A team scores well by isolating often and by scoring when it does.</p><p>A ball handler who comes off a screen, resets and then attacks counts as an isolation, so this includes many of the switches teams hunt for. It misses attacks straight off the screen and mismatches that end in a pass, and it can't tell who was defending.</p><p>Points are adjusted for the defenses a team has faced, and players with only a few isolations are left out, so the numbers won't exactly match NBA.com's isolation page.</p><p class="better">Higher is better. Uses season totals, not an average of each game.</p></div>
 </dialog>
 <dialog popover class="popup" id="about-ft_pct" aria-labelledby="title-ft_pct">
 <header class="p2"><div><h3 id="title-ft_pct">Free Throw Percentage</h3><p>3% of the MBI</p></div>
@@ -87,38 +87,38 @@
 <div class="seasons">
 <a class="season now" href="seasons/2026-27.html">
 <h3>2026-27</h3>
-<p>In progress, through December 27, 2026</p>
-<ol><li><span>Boston Celtics</span><b>76.7</b></li>
-<li><span>Charlotte Hornets</span><b>65.4</b></li>
-<li><span>New York Knicks</span><b>64.1</b></li></ol>
+<p>In progress, through December 29, 2026</p>
+<ol><li><span>Boston Celtics</span><b>76.1</b></li>
+<li><span>New York Knicks</span><b>63.8</b></li>
+<li><span>Charlotte Hornets</span><b>61.7</b></li></ol>
 </a>
 <a class="season" href="seasons/2025-26.html">
 <h3>2025-26</h3>
 <p>Final</p>
-<ol><li><span>Boston Celtics</span><b>76.3</b></li>
-<li><span>New York Knicks</span><b>69.7</b></li>
-<li><span>Oklahoma City Thunder</span><b>67.9</b></li></ol>
+<ol><li><span>Boston Celtics</span><b>75.3</b></li>
+<li><span>Oklahoma City Thunder</span><b>70.8</b></li>
+<li><span>New York Knicks</span><b>69.9</b></li></ol>
 </a>
 <a class="season" href="seasons/2024-25.html">
 <h3>2024-25</h3>
 <p>Final</p>
-<ol><li><span>Boston Celtics</span><b>71.2</b></li>
-<li><span>Oklahoma City Thunder</span><b>69.9</b></li>
-<li><span>Golden State Warriors</span><b>68.0</b></li></ol>
+<ol><li><span>Oklahoma City Thunder</span><b>73.1</b></li>
+<li><span>Boston Celtics</span><b>72.4</b></li>
+<li><span>Golden State Warriors</span><b>65.1</b></li></ol>
 </a>
 <a class="season" href="seasons/2023-24.html">
 <h3>2023-24</h3>
 <p>Final</p>
-<ol><li><span>Boston Celtics</span><b>67.9</b></li>
-<li><span>Sacramento Kings</span><b>65.2</b></li>
-<li><span>Miami Heat</span><b>62.5</b></li></ol>
+<ol><li><span>Boston Celtics</span><b>68.2</b></li>
+<li><span>Sacramento Kings</span><b>63.9</b></li>
+<li><span>Miami Heat</span><b>61.9</b></li></ol>
 </a>
 <a class="season" href="seasons/2022-23.html">
 <h3>2022-23</h3>
 <p>Final</p>
-<ol><li><span>Miami Heat</span><b>70.6</b></li>
-<li><span>Boston Celtics</span><b>66.6</b></li>
-<li><span>New York Knicks</span><b>62.1</b></li></ol>
+<ol><li><span>Miami Heat</span><b>69.6</b></li>
+<li><span>New York Knicks</span><b>66.4</b></li>
+<li><span>Boston Celtics</span><b>65.7</b></li></ol>
 </a>
 </div>
 </section>
