@@ -419,7 +419,7 @@ stat_help <- tribble(
 
   "ft_pct", "Free Throw Percentage",
   "Free throws made", "Free throws attempted",
-  "<p>The only one of the nine stats that directly measures whether a team's shots go in.</p>",
+  "<p>Along with isolation points, this is one of only two stats here that depend on whether shots go in.</p>",
 
   "opp_paint_share", "Opponent Paint Attempt Percentage",
   "Opponents' shots from the paint", "All opponents' field goal attempts",
@@ -430,6 +430,18 @@ stat_help <- tribble(
   "<p>A possession is in transition when the first shot goes up within 8 seconds. It has to start from a rebound, a live-ball turnover or a made basket. Possessions after a timeout or other stoppage never count, and neither do ones that end without a shot.</p>"
 )
 stopifnot(setequal(stat_help$stat, mbi_weights$stat))
+
+# What each category's pop-up says
+pillar_help <- tribble(
+  ~pillar, ~detail,
+  "Possessionmaxxing",
+  r"(<p>Mazzulla is locked in on winning the shot margin every game: grab the rebounds, protect the ball, take it away, and finish with more shots than the other team (<a href="https://www.nbcsportsboston.com/nba/boston-celtics/jaylen-brown-fight-magic-playoff-series/705573/">NBC Sports Boston</a>).</p>)",
+  "Killer Whale Offense",
+  r"(<p>Mazzulla's own name for it. He had the Celtics study how orcas hunt seals as a group, then built the offense around it (<a href="https://www.cbsnews.com/boston/news/jaylen-brown-celtics-killer-whale-mentality-hot-ones-nba">CBS Boston</a>).</p>)",
+  "The Bench Rule",
+  r"(<p>Mazzulla's own phrase. Nobody gets a free shot in front of Boston's bench, so he once jumped out to contest an opponent's three during a timeout. On defense, that means nothing easy (<a href="https://www.cbsnews.com/boston/news/joe-mazzulla-told-to-stop-blocking-opponents-shots">CBS Boston</a>).</p>)"
+)
+stopifnot(setequal(pillar_help$pillar, mbi_weights$pillar))
 
 # One hidden pop-up per stat. A tile opens the pop-up whose id matches its popovertarget.
 build_popups <- function() {
@@ -447,6 +459,21 @@ build_popups <- function() {
 </dialog>)",
     info$stat, info$stat, match(info$pillar, unique(info$pillar)), info$stat, info$full_name,
     pct_text(info$weight), info$stat, formula, info$detail, better))
+}
+
+# The same for the three categories. Their pop-ups are named category-1 to category-3.
+build_pillar_popups <- function() {
+  info <- mbi_weights |>
+    summarise(weight = sum(weight), .by = pillar) |>
+    left_join(pillar_help, by = "pillar")
+  n <- seq_len(nrow(info))
+  collapse(sprintf(
+    r"(<dialog popover class="popup" id="category-%d" aria-labelledby="category-title-%d">
+<header class="p%d"><div><h3 id="category-title-%d">%s</h3><p>%s of the MBI</p></div>
+<button type="button" popovertarget="category-%d" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
+<div class="text">%s</div>
+</dialog>)",
+    n, n, n, n, info$pillar, pct_text(info$weight), n, info$detail))
 }
 
 build_index <- function(all_stats) {
@@ -487,24 +514,19 @@ build_index <- function(all_stats) {
 </blockquote>
 <div class="next">
 <h2 id="score">What Goes Into the Score</h2>
-<p>Nine stats, sized here by how much each one counts. Click any of them to see how it's calculated.</p>
+<p>Nine stats in three categories, sized here by how much each one counts. Click any stat or category to see what's behind it.</p>
 </div>
 </header>
 
 <section aria-labelledby="score">
 <div class="floor">
-<div class="panel p1" style="flex-grow:50"><h3>Possessionmaxxing</h3><div class="tiles">
+<div class="panel p1" style="flex-grow:50"><h3><button type="button" class="name" popovertarget="category-1">Possessionmaxxing</button></h3><div class="tiles">
 <div class="row">{{oreb}}{{tov}}</div><div class="row">{{opp_oreb}}{{opp_tov}}</div></div></div>
-<div class="panel p2" style="flex-grow:30"><h3>Killer Whale Offense</h3><div class="tiles">
+<div class="panel p2" style="flex-grow:30"><h3><button type="button" class="name" popovertarget="category-2">Killer Whale Offense</button></h3><div class="tiles">
 <div class="row" style="flex-grow:{{g1}}">{{three}}</div><div class="row" style="flex-grow:{{g2}}">{{iso}}{{ft}}</div></div></div>
-<div class="panel p3" style="flex-grow:20"><h3>The Bench Rule</h3><div class="tiles">
+<div class="panel p3" style="flex-grow:20"><h3><button type="button" class="name" popovertarget="category-3">The Bench Rule</button></h3><div class="tiles">
 <div class="row" style="flex-grow:{{g3}}">{{paint}}</div><div class="row" style="flex-grow:{{g4}}">{{trans}}</div></div></div>
 </div>
-<dl class="names">
-<div><dt>Possessionmaxxing</dt><dd>Mazzulla is locked in on winning the shot margin every game: grab the rebounds, protect the ball, take it away, and finish with more shots than the other team (<a href="https://www.nbcsportsboston.com/nba/boston-celtics/jaylen-brown-fight-magic-playoff-series/705573/">NBC Sports Boston</a>).</dd></div>
-<div><dt>Killer Whale Offense</dt><dd>Mazzulla's own name for it. He had the Celtics study how orcas hunt seals as a group, then built the offense around it (<a href="https://www.cbsnews.com/boston/news/jaylen-brown-celtics-killer-whale-mentality-hot-ones-nba">CBS Boston</a>).</dd></div>
-<div><dt>The Bench Rule</dt><dd>Also his. Nobody gets a free shot in front of Boston's bench, so he once jumped out to contest an opponent's three during a timeout. On defense, that means nothing easy (<a href="https://www.cbsnews.com/boston/news/joe-mazzulla-told-to-stop-blocking-opponents-shots">CBS Boston</a>).</dd></div>
-</dl>
 {{popups}}
 </section>
 
@@ -549,7 +571,7 @@ build_index <- function(all_stats) {
     trans    = tile("opp_trans_rate", "Get back on defense"),
     g1 = 100 * w[["fg3a_rate"]],       g2 = 100 * (w[["isolation"]] + w[["ft_pct"]]),
     g3 = 100 * w[["opp_paint_share"]], g4 = 100 * w[["opp_trans_rate"]],
-    popups   = build_popups(),
+    popups   = collapse(c(build_pillar_popups(), build_popups())),
     cards    = collapse(cards))
 
   writeLines(page("Mazzulla Ball Index",

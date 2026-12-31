@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mazzulla Ball Index</title>
 <meta name="description" content="Ranking every NBA team by how closely it plays to Joe Mazzulla's ideal.">
-<link rel="stylesheet" href="assets/style.css?v=6abb132a">
+<link rel="stylesheet" href="assets/style.css?v=92ef497b">
 </head>
 <body>
 <main>
@@ -22,24 +22,34 @@
 </blockquote>
 <div class="next">
 <h2 id="score">What Goes Into the Score</h2>
-<p>Nine stats, sized here by how much each one counts. Click any of them to see how it's calculated.</p>
+<p>Nine stats in three categories, sized here by how much each one counts. Click any stat or category to see what's behind it.</p>
 </div>
 </header>
 
 <section aria-labelledby="score">
 <div class="floor">
-<div class="panel p1" style="flex-grow:50"><h3>Possessionmaxxing</h3><div class="tiles">
+<div class="panel p1" style="flex-grow:50"><h3><button type="button" class="name" popovertarget="category-1">Possessionmaxxing</button></h3><div class="tiles">
 <div class="row"><button type="button" class="tile" popovertarget="about-oreb_pct" style="flex-grow:12.5"><b>12.5%</b><strong>OREB%</strong><span>Get second chances</span></button><button type="button" class="tile" popovertarget="about-tov_pct" style="flex-grow:12.5"><b>12.5%</b><strong>TOV%</strong><span>Protect the ball</span></button></div><div class="row"><button type="button" class="tile" popovertarget="about-opp_oreb_pct" style="flex-grow:12.5"><b>12.5%</b><strong>Opp OREB%</strong><span>Close out opponent possessions</span></button><button type="button" class="tile" popovertarget="about-opp_tov_pct" style="flex-grow:12.5"><b>12.5%</b><strong>Opp TOV%</strong><span>Take the ball away</span></button></div></div></div>
-<div class="panel p2" style="flex-grow:30"><h3>Killer Whale Offense</h3><div class="tiles">
+<div class="panel p2" style="flex-grow:30"><h3><button type="button" class="name" popovertarget="category-2">Killer Whale Offense</button></h3><div class="tiles">
 <div class="row" style="flex-grow:20"><button type="button" class="tile" popovertarget="about-fg3a_rate" style="flex-grow:20"><b>20%</b><strong>3PA Rate</strong><span>Turn possessions into threes</span></button></div><div class="row" style="flex-grow:10"><button type="button" class="tile" popovertarget="about-isolation" style="flex-grow:7"><b>7%</b><strong>ISO Pts/100</strong><span>Attack the mismatch</span></button><button type="button" class="tile" popovertarget="about-ft_pct" style="flex-grow:3"><b>3%</b><strong>FT%</strong><span>Take free points</span></button></div></div></div>
-<div class="panel p3" style="flex-grow:20"><h3>The Bench Rule</h3><div class="tiles">
+<div class="panel p3" style="flex-grow:20"><h3><button type="button" class="name" popovertarget="category-3">The Bench Rule</button></h3><div class="tiles">
 <div class="row" style="flex-grow:15"><button type="button" class="tile" popovertarget="about-opp_paint_share" style="flex-grow:15"><b>15%</b><strong>Opp Paint FGA%</strong><span>Keep them out of the lane</span></button></div><div class="row" style="flex-grow:5"><button type="button" class="tile" popovertarget="about-opp_trans_rate" style="flex-grow:5"><b>5%</b><strong>Opp Transition%</strong><span>Get back on defense</span></button></div></div></div>
 </div>
-<dl class="names">
-<div><dt>Possessionmaxxing</dt><dd>Mazzulla is locked in on winning the shot margin every game: grab the rebounds, protect the ball, take it away, and finish with more shots than the other team (<a href="https://www.nbcsportsboston.com/nba/boston-celtics/jaylen-brown-fight-magic-playoff-series/705573/">NBC Sports Boston</a>).</dd></div>
-<div><dt>Killer Whale Offense</dt><dd>Mazzulla's own name for it. He had the Celtics study how orcas hunt seals as a group, then built the offense around it (<a href="https://www.cbsnews.com/boston/news/jaylen-brown-celtics-killer-whale-mentality-hot-ones-nba">CBS Boston</a>).</dd></div>
-<div><dt>The Bench Rule</dt><dd>Also his. Nobody gets a free shot in front of Boston's bench, so he once jumped out to contest an opponent's three during a timeout. On defense, that means nothing easy (<a href="https://www.cbsnews.com/boston/news/joe-mazzulla-told-to-stop-blocking-opponents-shots">CBS Boston</a>).</dd></div>
-</dl>
+<dialog popover class="popup" id="category-1" aria-labelledby="category-title-1">
+<header class="p1"><div><h3 id="category-title-1">Possessionmaxxing</h3><p>50% of the MBI</p></div>
+<button type="button" popovertarget="category-1" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
+<div class="text"><p>Mazzulla is locked in on winning the shot margin every game: grab the rebounds, protect the ball, take it away, and finish with more shots than the other team (<a href="https://www.nbcsportsboston.com/nba/boston-celtics/jaylen-brown-fight-magic-playoff-series/705573/">NBC Sports Boston</a>).</p></div>
+</dialog>
+<dialog popover class="popup" id="category-2" aria-labelledby="category-title-2">
+<header class="p2"><div><h3 id="category-title-2">Killer Whale Offense</h3><p>30% of the MBI</p></div>
+<button type="button" popovertarget="category-2" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
+<div class="text"><p>Mazzulla's own name for it. He had the Celtics study how orcas hunt seals as a group, then built the offense around it (<a href="https://www.cbsnews.com/boston/news/jaylen-brown-celtics-killer-whale-mentality-hot-ones-nba">CBS Boston</a>).</p></div>
+</dialog>
+<dialog popover class="popup" id="category-3" aria-labelledby="category-title-3">
+<header class="p3"><div><h3 id="category-title-3">The Bench Rule</h3><p>20% of the MBI</p></div>
+<button type="button" popovertarget="category-3" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
+<div class="text"><p>Mazzulla's own phrase. Nobody gets a free shot in front of Boston's bench, so he once jumped out to contest an opponent's three during a timeout. On defense, that means nothing easy (<a href="https://www.cbsnews.com/boston/news/joe-mazzulla-told-to-stop-blocking-opponents-shots">CBS Boston</a>).</p></div>
+</dialog>
 <dialog popover class="popup" id="about-oreb_pct" aria-labelledby="title-oreb_pct">
 <header class="p1"><div><h3 id="title-oreb_pct">Offensive Rebound Percentage</h3><p>12.5% of the MBI</p></div>
 <button type="button" popovertarget="about-oreb_pct" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
@@ -73,7 +83,7 @@
 <dialog popover class="popup" id="about-ft_pct" aria-labelledby="title-ft_pct">
 <header class="p2"><div><h3 id="title-ft_pct">Free Throw Percentage</h3><p>3% of the MBI</p></div>
 <button type="button" popovertarget="about-ft_pct" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
-<div class="text"><p class="formula"><span>Free throws made</span><span class="sr"> divided by </span><span>Free throws attempted</span></p><p>The only one of the nine stats that directly measures whether a team's shots go in.</p><p class="better">Higher is better. Uses season totals, not an average of each game.</p></div>
+<div class="text"><p class="formula"><span>Free throws made</span><span class="sr"> divided by </span><span>Free throws attempted</span></p><p>Along with isolation points, this is one of only two stats here that depend on whether shots go in.</p><p class="better">Higher is better. Uses season totals, not an average of each game.</p></div>
 </dialog>
 <dialog popover class="popup" id="about-opp_paint_share" aria-labelledby="title-opp_paint_share">
 <header class="p3"><div><h3 id="title-opp_paint_share">Opponent Paint Attempt Percentage</h3><p>15% of the MBI</p></div>
