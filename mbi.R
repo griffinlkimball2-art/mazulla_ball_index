@@ -508,10 +508,11 @@ build_index <- function(all_stats) {
 <img src="assets/mazzulla.jpg" width="960" height="672" alt="Celtics coach Joe Mazzulla talking to his team on the sideline">
 <figcaption>Photo: <a href="https://commons.wikimedia.org/wiki/File:Celtics_at_Wizards_2024-12-046_(cropped)_(cropped).jpg">Hameltion</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons. Cropped.</figcaption>
 </figure>
-<blockquote class="quote">
-<p>&ldquo;We're all going to be dead soon, and it really doesn't matter anymore, so there's zero pressure.&rdquo;</p>
-<div>Joe Mazzulla, on the pressure facing the 2024-25 Celtics (<a href="https://www.nbcsportsboston.com/nba/boston-celtics/joe-mazzulla-pressure/659476/">NBC Sports Boston</a>)</div>
-</blockquote>
+<div class="mazz" aria-live="polite">
+<p>&ldquo;We're all going to be dead soon ... so there's zero pressure.&rdquo;</p>
+<p>Joe Mazzulla, on the pressure facing the 2024-25 Celtics (<a href="https://www.nbcsportsboston.com/nba/boston-celtics/joe-mazzulla-pressure/659476/">NBC Sports Boston</a>)</p>
+</div>
+<script src="assets/mazzullaisms.js"></script>
 <div class="next">
 <h2 id="score">What Goes Into the Score</h2>
 <p>Nine stats in three categories, sized here by how much each one counts. Click any stat or category to see what's behind it.</p>
