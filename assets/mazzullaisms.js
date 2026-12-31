@@ -44,7 +44,7 @@ const mazzullaisms = [
 ];
 
 // Always shown last, once every quote above has come up
-const finale = { quote: "You get very few chances in life to be great ... just own it.", context: "At half court, after winning the 2024 title", source: "Inc.", url: "https://www.inc.com/bill-murphy-jr/with-10-short-words-after-nba-finals-boston-celtics-coach-joe-mazzulla-just-taught-a-powerful-lesson-in-success.html" };
+const finale = { quote: "You get very few chances ... to be great ... take the bull by the horns.", context: "At half court, after winning the 2024 title", source: "Inc.", url: "https://www.inc.com/bill-murphy-jr/with-10-short-words-after-nba-finals-boston-celtics-coach-joe-mazzulla-just-taught-a-powerful-lesson-in-success.html" };
 
 const box = document.querySelector(".mazz");
 const [text, note] = box.querySelectorAll("p");
