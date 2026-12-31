@@ -29,11 +29,11 @@ mbi_weights <- tribble(
   "tov_pct",         "TOV%",                   0.125,         -1, "Possessionmaxxing",
   "opp_oreb_pct",    "Opp OREB%",              0.125,         -1, "Possessionmaxxing",
   "opp_tov_pct",     "Opp TOV%",               0.125,          1, "Possessionmaxxing",
-  "fg3a_rate",       "3PA Rate",               0.20,           1, "Offensive Possession Efficiency",
-  "isolation",       "ISO Pts/100",           0.07,           1, "Offensive Possession Efficiency",
-  "ft_pct",          "FT%",                    0.03,           1, "Offensive Possession Efficiency",
-  "opp_paint_share", "Opp Paint FGA%",         0.15,          -1, "Defensive Possession Efficiency",
-  "opp_trans_rate",  "Opp Transition%",        0.05,          -1, "Defensive Possession Efficiency"
+  "fg3a_rate",       "3PA Rate",               0.20,           1, "Killer Whale Offense",
+  "isolation",       "ISO Pts/100",           0.07,           1, "Killer Whale Offense",
+  "ft_pct",          "FT%",                    0.03,           1, "Killer Whale Offense",
+  "opp_paint_share", "Opp Paint FGA%",         0.15,          -1, "No Easy Buckets",
+  "opp_trans_rate",  "Opp Transition%",        0.05,          -1, "No Easy Buckets"
 )
 stopifnot(isTRUE(all.equal(sum(mbi_weights$weight), 1)))
 
@@ -495,9 +495,9 @@ build_index <- function(all_stats) {
 <div class="floor">
 <div class="panel p1" style="flex-grow:50"><h3>Possessionmaxxing</h3><div class="tiles">
 <div class="row">{{oreb}}{{tov}}</div><div class="row">{{opp_oreb}}{{opp_tov}}</div></div></div>
-<div class="panel p2" style="flex-grow:30"><h3>Offensive Possession Efficiency</h3><div class="tiles">
+<div class="panel p2" style="flex-grow:30"><h3>Killer Whale Offense</h3><div class="tiles">
 <div class="row" style="flex-grow:{{g1}}">{{three}}</div><div class="row" style="flex-grow:{{g2}}">{{iso}}{{ft}}</div></div></div>
-<div class="panel p3" style="flex-grow:20"><h3>Defensive Possession Efficiency</h3><div class="tiles">
+<div class="panel p3" style="flex-grow:20"><h3>No Easy Buckets</h3><div class="tiles">
 <div class="row" style="flex-grow:{{g3}}">{{paint}}</div><div class="row" style="flex-grow:{{g4}}">{{trans}}</div></div></div>
 </div>
 {{popups}}
@@ -514,7 +514,7 @@ build_index <- function(all_stats) {
 <div>
 <h2>How a Team Gets Its Number</h2>
 <p>Each stat is compared with the league average that season and measured in standard deviations, capped at two in either direction so one extreme number can't carry a team. Those are weighted, added up, and put on a scale where 50 is average and 100 is the ideal.</p>
-<p>Every team also gets a score on that scale for each of the three categories, and its MBI is their weighted average: 50% possessionmaxxing, 30% offense and 20% defense.</p>
+<p>Every team also gets a score on that scale for each of the three categories, and its MBI is their weighted average: 50% Possessionmaxxing, 30% Killer Whale Offense and 20% No Easy Buckets, the defensive side.</p>
 <p>The MBI measures how a team plays, not how good it is. Apart from free throws and isolation points, no part of it depends on whether shots go in, and net rating isn't included. A bad team can score well by playing the Mazzulla way ineffectively.</p>
 <p>Scores compare teams within a season. A 70 in one year isn't automatically better than a 65 in another, because the league average moves.</p>
 </div>
