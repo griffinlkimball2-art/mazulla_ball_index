@@ -41,6 +41,12 @@ const mazzullaisms = [
   { quote: "I hope I can see the red dot.", context: "On the Celtics having a target on them as champions", source: "Boston.com", url: "https://www.boston.com/sports/boston-celtics/2024/10/22/joe-mazzulla-boston-celtics-top-quotes-sayings-nba-basketball" },
   { quote: "I'm part of the problem.", context: "On the NBA's three-point boom", source: "CLNS Media", url: "https://clnsmedia.com/?p=142291" },
   { quote: "That'll never happen if you don't run back on defense, rebound, execute.", context: "On joining the Celtics' championship coaches", source: "Sports Illustrated", url: "https://www.si.com/nba/joe-mazzulla-celtics-great-answer" },
+  { quote: "Everybody is like, ‘How are you gonna defend him?’ ... You gotta attack him.", context: "On how to defend Luka Doncic and the Lakers' stars", source: "Boston Sports Journal", url: "https://www.bostonsportsjournal.com/2026/02/23/simones-six-pritchards-fire-doncics-defense-and-the-ultimate-rivalry-in-celtics-lakers" },
+  { quote: "I just give a ton of credit to my high school principal.", context: "When asked about Jaylen Brown's ejection against the Spurs", source: "Boston.com", url: "https://www.boston.com/sports/morning-sports-update/2026/03/11/joe-mazzulla-jaylen-brown-ejection/" },
+  { quote: "The animal kingdom is the most pure form of hierarchy ... that there is.", context: "Before the 2024-25 season", source: "Boston.com", url: "https://www.boston.com/sports/boston-celtics/2024/09/05/joe-mazzulla-boston-celtics-nba-basketball-killer-whales/" },
+  { quote: "I saw his face. And then after that, I saw just his poise.", context: "On what he saw when Jaylen Brown took off his protective mask", source: "NBC Sports Boston", url: "https://www.nbcsportsboston.com/nba/boston-celtics/best-joe-mazzulla-quotes/662584/" },
+  { quote: "Make a f---ing layup.", context: "To rookie Chris Cenac Jr. on a hot mic, after he missed a putback", source: "NESN", url: "https://nesn.com/boston-celtics/news/joe-mazzulla-blunt-message-celtics-rookie-hot-mic/59afafc9cf89da43af058bfc" },
+  { quote: "Save yourself the rest of the question. I don't really care.", context: "Cutting off a reporter asking about Pascal Siakam's trade to the Pacers", source: "Deadspin", url: "https://deadspin.com/joe-mazulla-bill-belichick-boston-celtics-nba-nfl-1851177477/" },
 ];
 
 // Always shown last, once every quote above has come up
