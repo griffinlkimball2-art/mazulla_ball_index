@@ -50,7 +50,7 @@ const box = document.querySelector(".mazz");
 const [text, note] = box.querySelectorAll("p");
 const button = document.createElement("button");
 button.type = "button";
-button.textContent = "Get a Mazzullaism to start your day";
+button.textContent = "Get a Mazzullaism to brighten your day";
 
 // Without this script the box just shows one quote. With it, the box starts as a button.
 text.hidden = note.hidden = true;
