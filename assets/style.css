@@ -39,12 +39,16 @@ h2 { font-size: 1.5rem; font-weight: 750; line-height: 1.2; margin-bottom: .5rem
 .quote a { color: inherit; }
 .intro .next { align-self: end; padding-top: 2rem; }
 .intro .next p { text-wrap: balance; }
-.intro .next .aside { margin-top: .6rem; color: var(--soft); font-size: .9375rem; }
-.intro .aside a { color: inherit; }
 .intro img { display: block; width: 100%; height: auto; }
 .intro figcaption { margin-top: .5rem; color: var(--soft); font-size: .8125rem; line-height: 1.4; }
 .intro figcaption a { color: inherit; }
 main > section { margin-bottom: 4rem; }
+
+/* What each category name means, under the tiles */
+.names { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 2rem; margin-top: 1.5rem; }
+.names dt { font-weight: 700; }
+.names dd { margin: 0; color: var(--soft); font-size: .9375rem; line-height: 1.5; }
+.names a { color: inherit; }
 
 /* The nine stats as a parquet floor: area = weight */
 .floor { display: flex; gap: 6px; height: 27rem; margin-top: 1.5rem; }
@@ -178,6 +182,7 @@ footer { border-top: 1px solid var(--line); padding-top: 1.25rem; color: var(--s
   .panel h3 { min-height: 0; }
   .panel .tiles { flex: none; }
   .p1 .tiles { height: 16rem; } .p2 .tiles { height: 21rem; } .p3 .tiles { height: 23.5rem; }
+  .names { grid-template-columns: 1fr; }
   .season.now { grid-template-columns: 1fr; padding: 1.25rem; }
   .season.now ol { grid-column: 1; grid-row: auto; margin-top: 1rem; }
   .full { display: none; } .short { display: inline; }
