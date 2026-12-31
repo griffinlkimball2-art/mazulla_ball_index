@@ -39,6 +39,8 @@ h2 { font-size: 1.5rem; font-weight: 750; line-height: 1.2; margin-bottom: .5rem
 .quote a { color: inherit; }
 .intro .next { align-self: end; padding-top: 2rem; }
 .intro .next p { text-wrap: balance; }
+.intro .next .aside { margin-top: .6rem; color: var(--soft); font-size: .9375rem; }
+.intro .aside a { color: inherit; }
 .intro img { display: block; width: 100%; height: auto; }
 .intro figcaption { margin-top: .5rem; color: var(--soft); font-size: .8125rem; line-height: 1.4; }
 .intro figcaption a { color: inherit; }

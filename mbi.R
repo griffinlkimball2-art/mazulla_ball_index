@@ -488,6 +488,7 @@ build_index <- function(all_stats) {
 <div class="next">
 <h2 id="score">What Goes Into the Score</h2>
 <p>Nine stats, sized here by how much each one counts. Click any of them to see how it's calculated.</p>
+<p class="aside">&ldquo;Killer Whale Offense&rdquo; is Mazzulla's own name for it. He had the Celtics study how orcas hunt seals as a group (<a href="https://www.cbsnews.com/boston/news/jaylen-brown-celtics-killer-whale-mentality-hot-ones-nba">CBS Boston</a>).</p>
 </div>
 </header>
 
