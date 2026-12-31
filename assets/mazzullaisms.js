@@ -81,7 +81,7 @@ function showQuote() {
 
 // After the last quote, one send-off before starting over
 function showSendOff() {
-  text.textContent = "Go forth and keep fighting";
+  text.textContent = "Go forth and keep fighting.";
   note.hidden = true;
   button.textContent = "Start over";
 }
