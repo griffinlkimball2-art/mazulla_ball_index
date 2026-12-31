@@ -30,10 +30,10 @@ mbi_weights <- tribble(
   "opp_oreb_pct",    "Opp OREB%",              0.125,         -1, "Possessionmaxxing",
   "opp_tov_pct",     "Opp TOV%",               0.125,          1, "Possessionmaxxing",
   "fg3a_rate",       "3PA Rate",               0.20,           1, "Offensive Possession Efficiency",
-  "isolation",       "Isolation Scoring",      0.07,           1, "Offensive Possession Efficiency",
+  "isolation",       "ISO Pts/100",           0.07,           1, "Offensive Possession Efficiency",
   "ft_pct",          "FT%",                    0.03,           1, "Offensive Possession Efficiency",
-  "opp_paint_share", "Opp Paint Share",        0.15,          -1, "Defensive Possession Efficiency",
-  "opp_trans_rate",  "Opp Transition Rate",    0.05,          -1, "Defensive Possession Efficiency"
+  "opp_paint_share", "Opp Paint FGA%",         0.15,          -1, "Defensive Possession Efficiency",
+  "opp_trans_rate",  "Opp Transition%",        0.05,          -1, "Defensive Possession Efficiency"
 )
 stopifnot(isTRUE(all.equal(sum(mbi_weights$weight), 1)))
 
@@ -358,10 +358,10 @@ build_leaderboard <- function(year, stats, all_years) {
 <div><dt>OREB% and Opp OREB%</dt><dd>Share of available offensive rebounds grabbed, by the team and by its opponents. The NBA also counts team rebounds, such as misses that go out of bounds, so its numbers run 4 to 5 points higher.</dd></div>
 <div><dt>TOV% and Opp TOV%</dt><dd>Turnovers per 100 possessions, by the team and by its opponents, using the NBA's official possession counts.</dd></div>
 <div><dt>3PA Rate</dt><dd>Share of the team's shots that are threes.</dd></div>
-<div><dt>Isolation Scoring</dt><dd>Points the team scores on isolations per 100 plays. It counts both how often a team isolates and how well it scores when it does.</dd></div>
+<div><dt>ISO Pts/100</dt><dd>Points the team scores on isolations per 100 plays. It counts both how often a team isolates and how well it scores when it does.</dd></div>
 <div><dt>FT%</dt><dd>Free throws made out of free throws taken.</dd></div>
-<div><dt>Opp Paint Share</dt><dd>Share of opponents' shots that come from the paint.</dd></div>
-<div><dt>Opp Transition Rate</dt><dd>Share of opponents' possessions that come in transition.</dd></div>
+<div><dt>Opp Paint FGA%</dt><dd>Share of opponents' shots that come from the paint.</dd></div>
+<div><dt>Opp Transition%</dt><dd>Share of opponents' possessions that come in transition.</dd></div>
 <div><dt>Score</dt><dd>How the team rates in that category alone, on the same scale as the MBI. Each stat counts by its weight within the category.</dd></div>
 <div><dt>MBI</dt><dd>The average of the three category scores, weighted 50, 30 and 20. 50 is an average team that season. 100 means at least two standard deviations better than average in all nine stats.</dd></div>
 </dl>
@@ -413,7 +413,7 @@ stat_help <- tribble(
   "Three-point attempts", "All field goal attempts",
   "<p>This only counts how often a team shoots threes. Whether they go in doesn't matter.</p>",
 
-  "isolation", "Isolation Scoring",
+  "isolation", "Isolation Points per 100 Plays",
   "Points scored on isolations", "All of the team's plays (shown per 100)",
   "<p>This is the MBI's stand-in for hunting mismatches. A team scores well by isolating often and by scoring when it does.</p><p>A ball handler who comes off a screen, resets and then attacks counts as an isolation, so this includes many of the switches teams hunt for. It misses attacks straight off the screen and mismatches that end in a pass, and it can't tell who was defending.</p><p>Points are adjusted for the defenses a team has faced, and players with only a few isolations are left out, so the numbers won't exactly match NBA.com's isolation page.</p>",
 
@@ -421,11 +421,11 @@ stat_help <- tribble(
   "Free throws made", "Free throws attempted",
   "<p>The only one of the nine stats that directly measures whether a team's shots go in.</p>",
 
-  "opp_paint_share", "Opponent Paint Share",
+  "opp_paint_share", "Opponent Paint Attempt Percentage",
   "Opponents' shots from the paint", "All opponents' field goal attempts",
   "<p>The paint is the full lane, 16 feet wide and 19 feet out from the baseline, including the restricted area. Shot locations come from the play-by-play.</p><p>Missed heaves at the end of quarters are left out from 2025-26 on, when the NBA stopped counting them as shots.</p>",
 
-  "opp_trans_rate", "Opponent Transition Rate",
+  "opp_trans_rate", "Opponent Transition Percentage",
   "Opponents' transition possessions", "All opponents' possessions",
   "<p>A possession is in transition when the first shot goes up within 8 seconds. It has to start from a rebound, a live-ball turnover or a made basket. Possessions after a timeout or other stoppage never count, and neither do ones that end without a shot.</p>"
 )
@@ -515,7 +515,7 @@ build_index <- function(all_stats) {
 <h2>How a Team Gets Its Number</h2>
 <p>Each stat is compared with the league average that season and measured in standard deviations, capped at two in either direction so one extreme number can't carry a team. Those are weighted, added up, and put on a scale where 50 is average and 100 is the ideal.</p>
 <p>Every team also gets a score on that scale for each of the three categories, and its MBI is their weighted average: 50% possessionmaxxing, 30% offense and 20% defense.</p>
-<p>The MBI measures how a team plays, not how good it is. Apart from free throws and isolation scoring, no part of it depends on whether shots go in, and net rating isn't included. A bad team can score well by playing the Mazzulla way ineffectively.</p>
+<p>The MBI measures how a team plays, not how good it is. Apart from free throws and isolation points, no part of it depends on whether shots go in, and net rating isn't included. A bad team can score well by playing the Mazzulla way ineffectively.</p>
 <p>Scores compare teams within a season. A 70 in one year isn't automatically better than a 65 in another, because the league average moves.</p>
 </div>
 <aside>
