@@ -43,21 +43,18 @@ box.append(button);
 let deck = [];
 let last;
 
-// Deal from a shuffled deck, so nothing repeats until every quote has come up
-function draw() {
-  if (deck.length === 0) {
-    deck = [...mazzullaisms];
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [deck[i], deck[j]] = [deck[j], deck[i]];
-    }
-    if (deck.at(-1) === last) deck.reverse(); // no repeat across two shuffles
+// Shuffle every quote into a new deck
+function shuffle() {
+  deck = [...mazzullaisms];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
   }
-  return (last = deck.pop());
+  if (deck.at(-1) === last) deck.reverse(); // don't open with the quote that just closed
 }
 
-button.addEventListener("click", () => {
-  const { quote, context, source, url } = draw();
+function showQuote() {
+  const { quote, context, source, url } = (last = deck.pop());
   const link = document.createElement("a");
   link.href = url;
   link.textContent = source;
@@ -66,4 +63,23 @@ button.addEventListener("click", () => {
   text.hidden = note.hidden = false;
   box.classList.remove("closed");
   button.textContent = "Get another";
+}
+
+// After the last quote, one send-off before starting over
+function showSendOff() {
+  text.textContent = "Go forth and keep fighting";
+  note.hidden = true;
+  button.textContent = "Start over";
+}
+
+let started = false;
+button.addEventListener("click", () => {
+  if (deck.length > 0) return showQuote();
+  if (started) {
+    started = false;
+    return showSendOff();
+  }
+  started = true;
+  shuffle();
+  showQuote();
 });
