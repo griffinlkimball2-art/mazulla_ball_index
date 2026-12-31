@@ -57,30 +57,59 @@ read_release <- function(path) {
 
 # ---- Record, net rating, and the box score stats -----------------------------
 
-# The NBA's own net ratings and turnovers per counted possession, so they match NBA.com
+# The NBA's own net ratings, turnovers and possession counts
 get_official <- function(year) {
   nba <- read_release(paste0("nba_stats_team_season_stats/team_season_stats_", year)) |>
     filter(season_type == "regular-season", per_mode == "totals")
   opponents <- nba |>
     filter(measure_type == "opponent") |>
-    select(team_name, opp_tov, opp_pts)
+    select(name = team_name, opp_tov, opp_pts)
+  turnovers <- nba |>
+    filter(measure_type == "base") |>
+    select(name = team_name, tov)
 
   official <- nba |>
     filter(measure_type == "advanced") |>
-    select(name = team_name, net_rating, tov_pct = tm_tov_pct, def_rating) |>
-    left_join(opponents, by = c("name" = "team_name")) |>
+    select(name = team_name, net_rating, def_rating, poss) |>
+    left_join(turnovers, by = "name") |>
+    left_join(opponents, by = "name") |>
     mutate(across(-name, as.numeric)) |>
     transmute(
-      name, net_rating, tov_pct,
+      name, net_rating, tov, poss, opp_tov,
       # Defensive rating is points allowed per 100 opponent possessions, so points
       # divided by rating gives those possessions
-      opp_tov_pct = opp_tov / (100 * opp_pts / def_rating)
+      opp_poss = 100 * opp_pts / def_rating
     )
   if (nrow(official) != 30) stop("Official NBA stats didn't download for ", season_label(year), ".")
   official
 }
 
-get_team_rates <- function(year) {
+# ---- Running out the clock ---------------------------------------------------
+# A team that's up big at the end will often let the shot clock expire instead of
+# shooting. It isn't trying to use that possession, so it's left out of TOV% and Opp TOV%.
+# Counted here: shot clock violations by a team leading by 7 or more in the last two
+# minutes of the fourth quarter or overtime.
+
+get_runouts <- function(pbp) {
+  runouts <- pbp |>
+    filter(type_text == "Shot Clock Turnover", period_number >= 4) |>
+    mutate(
+      home         = team_id == home_team_id,
+      opp_id       = if_else(home, away_team_id, home_team_id),
+      lead         = if_else(home, home_score - away_score, away_score - home_score),
+      seconds_left = 60 * as.numeric(clock_minutes) + as.numeric(clock_seconds)
+    ) |>
+    filter(lead >= 7, seconds_left <= 120)
+  if (nrow(runouts) == 0) message("No run-out possessions found. Fine in week one, worth checking later.")
+
+  # Every team gets a row, even with none
+  tibble(team_id = 1:30) |>
+    left_join(count(runouts, team_id, name = "runouts"), by = "team_id") |>
+    left_join(count(runouts, team_id = opp_id, name = "opp_runouts"), by = "team_id") |>
+    mutate(across(-team_id, \(x) coalesce(x, 0L)))
+}
+
+get_team_rates <- function(year, pbp) {
   box <- load_nba_team_box(seasons = year) |>
     as_tibble() |>
     filter(season_type == 2, !game_id %in% cup_finals, team_id <= 30) |>  # drops All-Star teams
@@ -122,20 +151,21 @@ get_team_rates <- function(year) {
       fg3a_rate    = fg3a / fga,
       ft_pct       = ftm / fta
     ) |>
-    left_join(get_official(year), by = "name")
+    left_join(get_official(year), by = "name") |>
+    left_join(get_runouts(pbp), by = "team_id") |>
+    mutate(
+      # A run-out possession comes off both the turnovers and the possessions
+      tov_pct     = (tov - runouts) / (poss - runouts),
+      opp_tov_pct = (opp_tov - opp_runouts) / (opp_poss - opp_runouts)
+    )
 }
 
 # ---- Opponent paint share from play-by-play ----------------------------------
 # Coordinates are in feet from center court, with baselines at x = +/-47.
 # The paint is 16 ft wide and reaches 19 ft out: |x| >= 28 and |y| <= 8.
 
-get_paint_share <- function(year) {
-  pbp <- load_nba_pbp(seasons = year)
-  if (nrow(pbp) == 0) stop("Play-by-play didn't download for ", season_label(year), ".")
-
-  shots <- pbp |>
-    as_tibble() |>
-    filter(season_type == 2, !game_id %in% cup_finals, is_field_goal)
+get_paint_share <- function(year, pbp) {
+  shots <- filter(pbp, is_field_goal)
 
   # Since 2025-26, missed end-of-quarter heaves don't count as shots
   if (year >= 2026) shots <- filter(shots, !(is_end_period_heave & !is_made_shot))
@@ -176,8 +206,14 @@ get_transition <- function(year) {
 
 calculate_season <- function(year) {
   message("Calculating ", season_label(year), "...")
-  stats <- get_team_rates(year) |>
-    inner_join(get_paint_share(year), by = "team_id") |>
+  pbp <- load_nba_pbp(seasons = year)
+  if (nrow(pbp) == 0) stop("Play-by-play didn't download for ", season_label(year), ".")
+  pbp <- pbp |>
+    as_tibble() |>
+    filter(season_type == 2, !game_id %in% cup_finals)
+
+  stats <- get_team_rates(year, pbp) |>
+    inner_join(get_paint_share(year, pbp), by = "team_id") |>
     inner_join(get_isolation(year), by = "team") |>
     inner_join(get_transition(year), by = "team_nba_id") |>
     select(team, name, through, w, l, net_rating, all_of(mbi_weights$stat))
@@ -356,7 +392,7 @@ build_leaderboard <- function(year, stats, all_years) {
 <dl>
 <div><dt>Net Rating</dt><dd>Points scored minus points allowed per 100 possessions, from the NBA's official stats. It isn't part of the MBI.</dd></div>
 <div><dt>OREB% and Opp OREB%</dt><dd>Share of available offensive rebounds grabbed, by the team and by its opponents. The NBA also counts team rebounds, such as misses that go out of bounds, so its numbers run 4 to 5 points higher.</dd></div>
-<div><dt>TOV% and Opp TOV%</dt><dd>Turnovers per 100 possessions, by the team and by its opponents, using the NBA's official possession counts.</dd></div>
+<div><dt>TOV% and Opp TOV%</dt><dd>Turnovers per 100 possessions, by the team and by its opponents. Shot clock violations by a team running out the clock on a win don't count.</dd></div>
 <div><dt>3PA Rate</dt><dd>Share of the team's shots that are threes.</dd></div>
 <div><dt>ISO Pts/100</dt><dd>Points the team scores on isolations per 100 plays. It counts both how often a team isolates and how well it scores when it does.</dd></div>
 <div><dt>FT%</dt><dd>Free throws made out of free throws taken.</dd></div>
@@ -399,7 +435,7 @@ stat_help <- tribble(
 
   "tov_pct", "Turnover Percentage",
   "Turnovers", "Possessions",
-  "<p>This is the NBA's official number, using its own count of possessions.</p><p>Team turnovers, such as shot clock violations, count.</p>",
+  "<p>Shot clock violations count, except when a team is just running out the clock. If it leads by 7 or more in the last two minutes, the violation and its possession are left out.</p><p>Turnovers and possessions are the NBA's official counts, so without those run-outs this would match NBA.com.</p>",
 
   "opp_oreb_pct", "Opponent Offensive Rebound Percentage",
   "Opponents' offensive rebounds", "Opponents' offensive rebounds + the team's defensive rebounds",
@@ -407,7 +443,7 @@ stat_help <- tribble(
 
   "opp_tov_pct", "Opponent Turnover Percentage",
   "Opponents' turnovers", "Opponents' possessions",
-  "<p>This uses the NBA's official count of opponents' possessions, so it's the same calculation as TOV% at the other end.</p>",
+  "<p>This is the same calculation as TOV% at the other end. When an opponent is up 7 or more in the last two minutes and lets the shot clock expire, that isn't a possession the defense won, so it's left out too.</p>",
 
   "fg3a_rate", "Three-Point Attempt Rate",
   "Three-point attempts", "All field goal attempts",
