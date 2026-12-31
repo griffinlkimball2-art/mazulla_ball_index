@@ -501,7 +501,7 @@ build_index <- function(all_stats) {
 <div class="row" style="flex-grow:{{g3}}">{{paint}}</div><div class="row" style="flex-grow:{{g4}}">{{trans}}</div></div></div>
 </div>
 <dl class="names">
-<div><dt>Possessionmaxxing</dt><dd>Mazzulla is locked in on winning the shot margin every game: grab the rebounds, protect the ball, take it away, and finish with more shots than the other team (<a href="https://hardwoodhoudini.com/celtics-havent-lost-aura-roster-turnover">Hardwood Houdini</a>).</dd></div>
+<div><dt>Possessionmaxxing</dt><dd>Mazzulla is locked in on winning the shot margin every game: grab the rebounds, protect the ball, take it away, and finish with more shots than the other team (<a href="https://www.nbcsportsboston.com/nba/boston-celtics/jaylen-brown-fight-magic-playoff-series/705573/">NBC Sports Boston</a>).</dd></div>
 <div><dt>Killer Whale Offense</dt><dd>Mazzulla's own name for it. He had the Celtics study how orcas hunt seals as a group, then built the offense around it (<a href="https://www.cbsnews.com/boston/news/jaylen-brown-celtics-killer-whale-mentality-hot-ones-nba">CBS Boston</a>).</dd></div>
 <div><dt>The Bench Rule</dt><dd>Also his. Nobody gets a free shot in front of Boston's bench, so he once jumped out to contest an opponent's three during a timeout. On defense, that means nothing easy (<a href="https://www.cbsnews.com/boston/news/joe-mazzulla-told-to-stop-blocking-opponents-shots">CBS Boston</a>).</dd></div>
 </dl>
@@ -519,7 +519,7 @@ build_index <- function(all_stats) {
 <div>
 <h2>How a Team Gets Its Number</h2>
 <p>Each stat is compared with the league average that season and measured in standard deviations, capped at two in either direction so one extreme number can't carry a team. Those are weighted, added up, and put on a scale where 50 is average and 100 is the ideal.</p>
-<p>Every team also gets a score on that scale for each of the three categories, and its MBI is their weighted average: 50% Possessionmaxxing, 30% Killer Whale Offense and 20% The Bench Rule, the defensive side.</p>
+<p>Every team also gets a score on that scale for each of the three categories, and its MBI is their weighted average: 50% Possessionmaxxing, 30% Killer Whale Offense and 20% The Bench Rule.</p>
 <p>The MBI measures how a team plays, not how good it is. Apart from free throws and isolation points, no part of it depends on whether shots go in, and net rating isn't included. A bad team can score well by playing the Mazzulla way ineffectively.</p>
 <p>Scores compare teams within a season. A 70 in one year isn't automatically better than a 65 in another, because the league average moves.</p>
 </div>
