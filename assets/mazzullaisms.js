@@ -57,6 +57,29 @@ text.hidden = note.hidden = true;
 box.classList.add("closed");
 box.append(button);
 
+// Make the box tall enough for its longest quote, so it never changes size.
+// This measures every quote in an invisible copy of the box.
+function fitBox() {
+  const copy = box.cloneNode(true);
+  const [copyText, copyNote] = copy.querySelectorAll("p");
+  copyText.hidden = copyNote.hidden = false;
+  copy.classList.remove("closed");
+  copy.removeAttribute("aria-live");
+  copy.style.cssText = `position: absolute; visibility: hidden; min-height: 0; width: ${box.getBoundingClientRect().width}px`;
+  copy.querySelector("button").textContent = "Get another";
+  box.after(copy);
+  const heights = [...mazzullaisms, finale].map(({ quote, context, source }) => {
+    copyText.textContent = `\u201C${quote}\u201D`;
+    copyNote.textContent = `${context} (${source})`;
+    return copy.getBoundingClientRect().height;
+  });
+  copy.remove();
+  box.style.minHeight = `${Math.ceil(Math.max(...heights))}px`;
+}
+fitBox();
+document.fonts.ready.then(fitBox);
+window.addEventListener("resize", fitBox);
+
 let deck = [];
 let last;
 
