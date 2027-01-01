@@ -541,7 +541,10 @@ build_index <- function(all_stats) {
 <p class="lede">Which NBA team plays the most like Joe Mazzulla's ideal squad? The MBI scores all 30 on the things his Celtics chase: extra possessions, more threes, and nothing easy at the other end.</p>
 <figure>
 <img src="assets/mazzulla.jpg" width="960" height="672" alt="Celtics coach Joe Mazzulla talking to his team on the sideline">
-<figcaption>Photo: <a href="https://commons.wikimedia.org/wiki/File:Celtics_at_Wizards_2024-12-046_(cropped)_(cropped).jpg">Hameltion</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons. Cropped.</figcaption>
+<figcaption>
+<p>Joe Mazzulla coaching the Celtics to a 112&ndash;98 win over the Washington Wizards in Washington, D.C. (December 2024).</p>
+<p>Photo: <a href="https://commons.wikimedia.org/wiki/File:Celtics_at_Wizards_2024-12-046_(cropped)_(cropped).jpg">Hameltion</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons. Cropped.</p>
+</figcaption>
 </figure>
 <div class="mazz" aria-live="polite">
 <p>&ldquo;We're all going to be dead soon ... so there's zero pressure.&rdquo;</p>
