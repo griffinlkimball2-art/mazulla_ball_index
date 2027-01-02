@@ -31,8 +31,8 @@ mbi_weights <- tribble(
   "opp_tov_pct",     "Opp TOV%",               0.12 ,          1, "Possessionmaxxing",
   "two_for_one",     "2-for-1 Rate",           0.02,           1, "Possessionmaxxing",
   "fg3a_rate",       "3PA Rate",               0.20,           1, "Killer Whale Offense",
-  "isolation",       "ISO Rate",               0.07,           1, "Killer Whale Offense",
-  "ft_pct",          "FT%",                    0.03,           1, "Killer Whale Offense",
+  "isolation",       "ISO Rate",               0.08,           1, "Killer Whale Offense",
+  "ft_pct",          "FT%",                    0.02,           1, "Killer Whale Offense",
   "opp_paint_share", "Opp Paint FGA%",         0.15,          -1, "The Bench Rule",
   "opp_trans_rate",  "Opp Transition%",        0.05,          -1, "The Bench Rule"
 )
@@ -595,7 +595,7 @@ build_index <- function(all_stats) {
 <div class="panel p1" style="flex-grow:50"><h3><button type="button" class="name" popovertarget="category-1">Possessionmaxxing</button></h3><div class="tiles">
 <div class="row" style="flex-grow:{{g5}}">{{oreb}}{{tov}}</div><div class="row" style="flex-grow:{{g6}}">{{opp_oreb}}<div class="stack" style="flex-grow:{{g7}}">{{opp_tov}}{{two}}</div></div></div></div>
 <div class="panel p2" style="flex-grow:30"><h3><button type="button" class="name" popovertarget="category-2">Killer Whale Offense</button></h3><div class="tiles">
-<div class="row" style="flex-grow:{{g1}}">{{three}}</div><div class="row" style="flex-grow:{{g2}}">{{iso}}{{ft}}</div></div></div>
+<div class="row" style="flex-grow:{{g1}}">{{three}}</div><div class="row" style="flex-grow:{{g2}}"><div class="stack" style="flex-grow:1">{{iso}}{{ft}}</div></div></div></div>
 <div class="panel p3" style="flex-grow:20"><h3><button type="button" class="name" popovertarget="category-3">The Bench Rule</button></h3><div class="tiles">
 <div class="row" style="flex-grow:{{g3}}">{{paint}}</div><div class="row" style="flex-grow:{{g4}}">{{trans}}</div></div></div>
 </div>
@@ -639,7 +639,7 @@ build_index <- function(all_stats) {
     two      = tile("two_for_one", "Steal an extra possession", " slim"),
     three    = tile("fg3a_rate", "Turn possessions into threes"),
     iso      = tile("isolation", "Attack the mismatch"),
-    ft       = tile("ft_pct", "Take free points"),
+    ft       = tile("ft_pct", "Take free points", " slim line"),
     paint    = tile("opp_paint_share", "Keep them out of the lane"),
     trans    = tile("opp_trans_rate", "Get back on defense"),
     g1 = 100 * w[["fg3a_rate"]],       g2 = 100 * (w[["isolation"]] + w[["ft_pct"]]),

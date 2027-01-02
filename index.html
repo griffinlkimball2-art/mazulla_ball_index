@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mazzulla Ball Index</title>
 <meta name="description" content="Ranking every NBA team by how closely it plays to Joe Mazzulla's ideal.">
-<link rel="stylesheet" href="assets/style.css?v=da0d9e0d">
+<link rel="stylesheet" href="assets/style.css?v=82ab1cd0">
 </head>
 <body>
 <main>
@@ -35,7 +35,7 @@
 <div class="panel p1" style="flex-grow:50"><h3><button type="button" class="name" popovertarget="category-1">Possessionmaxxing</button></h3><div class="tiles">
 <div class="row" style="flex-grow:24"><button type="button" class="tile" popovertarget="about-oreb_pct" style="flex-grow:12"><b>12%</b><strong>OREB%</strong><span>Get second chances</span></button><button type="button" class="tile" popovertarget="about-tov_pct" style="flex-grow:12"><b>12%</b><strong>TOV%</strong><span>Protect the ball</span></button></div><div class="row" style="flex-grow:26"><button type="button" class="tile" popovertarget="about-opp_oreb_pct" style="flex-grow:12"><b>12%</b><strong>Opp OREB%</strong><span>Close out opponent possessions</span></button><div class="stack" style="flex-grow:14"><button type="button" class="tile" popovertarget="about-opp_tov_pct" style="flex-grow:12"><b>12%</b><strong>Opp TOV%</strong><span>Take the ball away</span></button><button type="button" class="tile slim" popovertarget="about-two_for_one" style="flex-grow:2"><b>2%</b><strong>2-for-1 Rate</strong><span>Steal an extra possession</span></button></div></div></div></div>
 <div class="panel p2" style="flex-grow:30"><h3><button type="button" class="name" popovertarget="category-2">Killer Whale Offense</button></h3><div class="tiles">
-<div class="row" style="flex-grow:20"><button type="button" class="tile" popovertarget="about-fg3a_rate" style="flex-grow:20"><b>20%</b><strong>3PA Rate</strong><span>Turn possessions into threes</span></button></div><div class="row" style="flex-grow:10"><button type="button" class="tile" popovertarget="about-isolation" style="flex-grow:7"><b>7%</b><strong>ISO Rate</strong><span>Attack the mismatch</span></button><button type="button" class="tile" popovertarget="about-ft_pct" style="flex-grow:3"><b>3%</b><strong>FT%</strong><span>Take free points</span></button></div></div></div>
+<div class="row" style="flex-grow:20"><button type="button" class="tile" popovertarget="about-fg3a_rate" style="flex-grow:20"><b>20%</b><strong>3PA Rate</strong><span>Turn possessions into threes</span></button></div><div class="row" style="flex-grow:10"><div class="stack" style="flex-grow:1"><button type="button" class="tile" popovertarget="about-isolation" style="flex-grow:8"><b>8%</b><strong>ISO Rate</strong><span>Attack the mismatch</span></button><button type="button" class="tile slim line" popovertarget="about-ft_pct" style="flex-grow:2"><b>2%</b><strong>FT%</strong><span>Take free points</span></button></div></div></div></div>
 <div class="panel p3" style="flex-grow:20"><h3><button type="button" class="name" popovertarget="category-3">The Bench Rule</button></h3><div class="tiles">
 <div class="row" style="flex-grow:15"><button type="button" class="tile" popovertarget="about-opp_paint_share" style="flex-grow:15"><b>15%</b><strong>Opp Paint FGA%</strong><span>Keep them out of the lane</span></button></div><div class="row" style="flex-grow:5"><button type="button" class="tile" popovertarget="about-opp_trans_rate" style="flex-grow:5"><b>5%</b><strong>Opp Transition%</strong><span>Get back on defense</span></button></div></div></div>
 </div>
@@ -85,12 +85,12 @@
 <div class="text"><p class="formula"><span>Three-point attempts</span><span class="sr"> divided by </span><span>All field goal attempts</span></p><p>This only counts how often a team shoots threes. Whether they go in doesn't matter.</p><p class="better">Higher is better. Uses season totals, not an average of each game.</p></div>
 </dialog>
 <dialog popover class="popup" id="about-isolation" aria-labelledby="title-isolation">
-<header class="p2"><div><h3 id="title-isolation">Isolation Rate</h3><p>7% of the MBI</p></div>
+<header class="p2"><div><h3 id="title-isolation">Isolation Rate</h3><p>8% of the MBI</p></div>
 <button type="button" popovertarget="about-isolation" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
 <div class="text"><p class="formula"><span>Isolation plays</span><span class="sr"> divided by </span><span>All of the team's plays</span></p><p>This is the MBI's stand-in for hunting mismatches. It measures how often a team goes one-on-one, not how well it scores when it does.</p><p>A ball handler who comes off a screen, resets and then attacks counts as an isolation, so this includes many of the switches teams hunt for. It also counts isolations with no screen at all, because no free data records ball screens. It misses attacks straight off the screen and mismatches that end in a pass.</p><p>Players with only a few isolations are left out, so the numbers won't exactly match NBA.com's isolation page.</p><p class="better">Higher is better. Uses season totals, not an average of each game.</p></div>
 </dialog>
 <dialog popover class="popup" id="about-ft_pct" aria-labelledby="title-ft_pct">
-<header class="p2"><div><h3 id="title-ft_pct">Free Throw Percentage</h3><p>3% of the MBI</p></div>
+<header class="p2"><div><h3 id="title-ft_pct">Free Throw Percentage</h3><p>2% of the MBI</p></div>
 <button type="button" popovertarget="about-ft_pct" popovertargetaction="hide" aria-label="Close" autofocus>&times;</button></header>
 <div class="text"><p class="formula"><span>Free throws made</span><span class="sr"> divided by </span><span>Free throws attempted</span></p><p>This is the only stat here that depends on whether the team makes its shots.</p><p class="better">Higher is better. Uses season totals, not an average of each game.</p></div>
 </dialog>
@@ -112,37 +112,37 @@
 <a class="season now" href="seasons/2026-27.html">
 <h3>2026-27</h3>
 <p>In progress, through December 31, 2026</p>
-<ol><li><span>Boston Celtics</span><b>77.5</b></li>
-<li><span>New York Knicks</span><b>63.1</b></li>
-<li><span>Atlanta Hawks</span><b>62.3</b></li></ol>
+<ol><li><span>Boston Celtics</span><b>78.0</b></li>
+<li><span>New York Knicks</span><b>63.0</b></li>
+<li><span>Atlanta Hawks</span><b>61.9</b></li></ol>
 </a>
 <a class="season" href="seasons/2025-26.html">
 <h3>2025-26</h3>
 <p>Final</p>
 <ol><li><span>Boston Celtics</span><b>76.5</b></li>
-<li><span>Oklahoma City Thunder</span><b>70.8</b></li>
-<li><span>New York Knicks</span><b>69.2</b></li></ol>
+<li><span>Oklahoma City Thunder</span><b>70.7</b></li>
+<li><span>New York Knicks</span><b>69.1</b></li></ol>
 </a>
 <a class="season" href="seasons/2024-25.html">
 <h3>2024-25</h3>
 <p>Final</p>
-<ol><li><span>Oklahoma City Thunder</span><b>72.9</b></li>
-<li><span>Boston Celtics</span><b>72.9</b></li>
+<ol><li><span>Boston Celtics</span><b>73.0</b></li>
+<li><span>Oklahoma City Thunder</span><b>72.6</b></li>
 <li><span>Golden State Warriors</span><b>64.3</b></li></ol>
 </a>
 <a class="season" href="seasons/2023-24.html">
 <h3>2023-24</h3>
 <p>Final</p>
 <ol><li><span>Boston Celtics</span><b>69.6</b></li>
-<li><span>Sacramento Kings</span><b>64.1</b></li>
-<li><span>Dallas Mavericks</span><b>61.2</b></li></ol>
+<li><span>Sacramento Kings</span><b>64.2</b></li>
+<li><span>Dallas Mavericks</span><b>62.0</b></li></ol>
 </a>
 <a class="season" href="seasons/2022-23.html">
 <h3>2022-23</h3>
 <p>Final</p>
-<ol><li><span>Miami Heat</span><b>69.2</b></li>
-<li><span>Boston Celtics</span><b>66.8</b></li>
-<li><span>New York Knicks</span><b>65.8</b></li></ol>
+<ol><li><span>Miami Heat</span><b>68.7</b></li>
+<li><span>Boston Celtics</span><b>66.6</b></li>
+<li><span>New York Knicks</span><b>66.3</b></li></ol>
 </a>
 </div>
 </section>
