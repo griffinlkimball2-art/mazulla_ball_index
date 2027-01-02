@@ -442,7 +442,7 @@ stat_help <- tribble(
 
   "opp_tov_pct", "Opponent Turnover Percentage",
   "Opponents' turnovers", "Opponents' possessions",
-  "<p>This is the same calculation as TOV% at the other end. When an opponent is up 7 or more in the last two minutes and lets the shot clock expire, that isn't a possession the defense won, so it's left out too.</p>",
+  "<p>Drawing an offensive foul counts here, because every one is a turnover. That covers taking charges and fighting through illegal screens. Through December 2026, Boston had drawn more per possession than any other team that season.</p><p>This is the same calculation as TOV% at the other end. When an opponent is up 7 or more in the last two minutes and lets the shot clock expire, that isn't a possession the defense won, so it's left out too.</p>",
 
   "fg3a_rate", "Three-Point Attempt Rate",
   "Three-point attempts", "All field goal attempts",
