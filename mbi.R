@@ -25,10 +25,11 @@ cup_finals <- c(401607495, 401734908, 401809839, 401909456)
 # The MBI definition. direction = -1 means lower is better.
 mbi_weights <- tribble(
   ~stat,             ~label,                 ~weight, ~direction, ~pillar,
-  "oreb_pct",        "OREB%",                  0.125,          1, "Possessionmaxxing",
-  "tov_pct",         "TOV%",                   0.125,         -1, "Possessionmaxxing",
-  "opp_oreb_pct",    "Opp OREB%",              0.125,         -1, "Possessionmaxxing",
-  "opp_tov_pct",     "Opp TOV%",               0.125,          1, "Possessionmaxxing",
+  "oreb_pct",        "OREB%",                  0.12 ,          1, "Possessionmaxxing",
+  "tov_pct",         "TOV%",                   0.12 ,         -1, "Possessionmaxxing",
+  "opp_oreb_pct",    "Opp OREB%",              0.12 ,         -1, "Possessionmaxxing",
+  "opp_tov_pct",     "Opp TOV%",               0.12 ,          1, "Possessionmaxxing",
+  "two_for_one",     "2-for-1 Rate",           0.02,           1, "Possessionmaxxing",
   "fg3a_rate",       "3PA Rate",               0.20,           1, "Killer Whale Offense",
   "isolation",       "ISO Rate",               0.07,           1, "Killer Whale Offense",
   "ft_pct",          "FT%",                    0.03,           1, "Killer Whale Offense",
@@ -192,11 +193,35 @@ get_isolation <- function(year) {
     )
 }
 
+# ---- Possession log ----------------------------------------------------------
+# One row per possession, used for the next two stats.
+
+get_possessions <- function(year) {
+  read_release(paste0("nba_stats_possessions/nba_possessions_", year)) |>
+    filter(grepl("^0*22", game_id), count_as_possession)   # 22 = regular season
+}
+
+# ---- 2-for-1 rate ------------------------------------------------------------
+# A chance is getting the ball with 30 to 45 seconds left in one of the first three
+# quarters. It counts as taken if the team shoots, or draws free throws, with at least
+# 27 seconds left, which leaves time to get the ball back (the shot clock is 24).
+
+get_two_for_one <- function(possessions) {
+  possessions |>
+    filter(period <= 3, between(change_clock, 30, 45)) |>
+    mutate(
+      shot_early = first_shot_clock >= 27,
+      fouled     = fta > 0 & end_seconds_remaining >= 27,
+      took_it    = (shot_early | fouled) %in% TRUE     # no shot at all counts as FALSE
+    ) |>
+    group_by(team_nba_id = as.numeric(offense_team_id)) |>
+    summarise(two_for_one = mean(took_it))
+}
+
 # ---- Opponent transition rate ------------------------------------------------
 
-get_transition <- function(year) {
-  read_release(paste0("nba_stats_possessions/nba_possessions_", year)) |>
-    filter(grepl("^0*22", game_id), count_as_possession) |>   # 22 = regular season
+get_transition <- function(possessions) {
+  possessions |>
     group_by(team_nba_id = as.numeric(defense_team_id)) |>
     summarise(opp_trans_rate = mean(is_transition %in% TRUE))
 }
@@ -211,10 +236,13 @@ calculate_season <- function(year) {
     as_tibble() |>
     filter(season_type == 2, !game_id %in% cup_finals)
 
+  possessions <- get_possessions(year)
+
   stats <- get_team_rates(year, pbp) |>
     inner_join(get_paint_share(year, pbp), by = "team_id") |>
     inner_join(get_isolation(year), by = "team") |>
-    inner_join(get_transition(year), by = "team_nba_id") |>
+    inner_join(get_two_for_one(possessions), by = "team_nba_id") |>
+    inner_join(get_transition(possessions), by = "team_nba_id") |>
     select(team, name, through, w, l, net_rating, all_of(mbi_weights$stat))
 
   stopifnot(nrow(stats) == 30, !anyNA(stats))
@@ -392,13 +420,14 @@ build_leaderboard <- function(year, stats, all_years) {
 <div><dt>Net Rating</dt><dd>Points scored minus points allowed per 100 possessions, from the NBA's official stats. It isn't part of the MBI.</dd></div>
 <div><dt>OREB% and Opp OREB%</dt><dd>Share of available offensive rebounds grabbed, by the team and by its opponents. The NBA also counts team rebounds, such as misses that go out of bounds, so its numbers run 4 to 5 points higher.</dd></div>
 <div><dt>TOV% and Opp TOV%</dt><dd>Turnovers per 100 possessions, by the team and by its opponents. Shot clock violations by a team running out the clock on a win don't count.</dd></div>
+<div><dt>2-for-1 Rate</dt><dd>How often a team that gets the ball with 30 to 45 seconds left in one of the first three quarters shoots early enough to get it back.</dd></div>
 <div><dt>3PA Rate</dt><dd>Share of the team's shots that are threes.</dd></div>
 <div><dt>ISO Rate</dt><dd>Share of the team's plays that are isolations, whether or not they score.</dd></div>
 <div><dt>FT%</dt><dd>Free throws made out of free throws taken.</dd></div>
 <div><dt>Opp Paint FGA%</dt><dd>Share of opponents' shots that come from the paint.</dd></div>
 <div><dt>Opp Transition%</dt><dd>Share of opponents' possessions that come in transition.</dd></div>
 <div><dt>Score</dt><dd>How the team rates in that category alone, on the same scale as the MBI. Each stat counts by its weight within the category.</dd></div>
-<div><dt>MBI</dt><dd>The average of the three category scores, weighted 50, 30 and 20. 50 is an average team that season. 100 means at least two standard deviations better than average in all nine stats.</dd></div>
+<div><dt>MBI</dt><dd>The average of the three category scores, weighted 50, 30 and 20. 50 is an average team that season. 100 means at least two standard deviations better than average in all ten stats.</dd></div>
 </dl>
 </section>
 </main>
@@ -443,6 +472,10 @@ stat_help <- tribble(
   "opp_tov_pct", "Opponent Turnover Percentage",
   "Opponents' turnovers", "Opponents' possessions",
   "<p>Drawing an offensive foul counts here, because every one is a turnover. That covers taking charges and fighting through illegal screens.</p><p>This is the same calculation as TOV% at the other end. When an opponent is up 7 or more in the last two minutes and lets the shot clock expire, that isn't a possession the defense won, so it's left out too.</p>",
+
+  "two_for_one", "Two-for-One Rate",
+  "Two-for-ones taken", "Chances at a two-for-one",
+  "<p>Shoot early enough near the end of a quarter and you get the ball back for a second shot, while the other team gets only one.</p><p>A chance is getting the ball with 30 to 45 seconds left in one of the first three quarters. It counts as taken if the team shoots or draws free throws with at least 27 seconds left. Whether the shot goes in doesn't matter.</p><p>Teams only get about two chances a game, so this moves around more than the other stats. That's why it counts for so little.</p>",
 
   "fg3a_rate", "Three-Point Attempt Rate",
   "Three-point attempts", "All field goal attempts",
@@ -513,10 +546,10 @@ build_pillar_popups <- function() {
 
 build_index <- function(all_stats) {
   w    <- setNames(mbi_weights$weight, mbi_weights$stat)
-  tile <- function(stat, text) {
+  tile <- function(stat, text, class = "") {
     row <- mbi_weights[mbi_weights$stat == stat, ]
-    sprintf('<button type="button" class="tile" popovertarget="about-%s" style="flex-grow:%s"><b>%s</b><strong>%s</strong>%s</button>',
-            stat, 100 * row$weight, pct_text(row$weight), row$label,
+    sprintf('<button type="button" class="tile%s" popovertarget="about-%s" style="flex-grow:%s"><b>%s</b><strong>%s</strong>%s</button>',
+            class, stat, 100 * row$weight, pct_text(row$weight), row$label,
             if (text == "") "" else paste0("<span>", text, "</span>"))
   }
 
@@ -553,14 +586,14 @@ build_index <- function(all_stats) {
 <script src="assets/mazzullaisms.js"></script>
 <div class="next">
 <h2 id="score">What Goes Into the Score</h2>
-<p>Nine stats in three categories, sized here by how much each one counts. Click any stat or category to see what's behind it.</p>
+<p>Ten stats in three categories, sized here by how much each one counts. Click any stat or category to see what's behind it.</p>
 </div>
 </header>
 
 <section aria-labelledby="score">
 <div class="floor">
 <div class="panel p1" style="flex-grow:50"><h3><button type="button" class="name" popovertarget="category-1">Possessionmaxxing</button></h3><div class="tiles">
-<div class="row">{{oreb}}{{tov}}</div><div class="row">{{opp_oreb}}{{opp_tov}}</div></div></div>
+<div class="row" style="flex-grow:{{g5}}">{{oreb}}{{tov}}</div><div class="row" style="flex-grow:{{g6}}">{{opp_oreb}}<div class="stack" style="flex-grow:{{g7}}">{{opp_tov}}{{two}}</div></div></div></div>
 <div class="panel p2" style="flex-grow:30"><h3><button type="button" class="name" popovertarget="category-2">Killer Whale Offense</button></h3><div class="tiles">
 <div class="row" style="flex-grow:{{g1}}">{{three}}</div><div class="row" style="flex-grow:{{g2}}">{{iso}}{{ft}}</div></div></div>
 <div class="panel p3" style="flex-grow:20"><h3><button type="button" class="name" popovertarget="category-3">The Bench Rule</button></h3><div class="tiles">
@@ -603,12 +636,16 @@ build_index <- function(all_stats) {
     tov      = tile("tov_pct", "Protect the ball"),
     opp_oreb = tile("opp_oreb_pct", "Close out opponent possessions"),
     opp_tov  = tile("opp_tov_pct", "Take the ball away"),
+    two      = tile("two_for_one", "Steal an extra possession", " slim"),
     three    = tile("fg3a_rate", "Turn possessions into threes"),
     iso      = tile("isolation", "Attack the mismatch"),
     ft       = tile("ft_pct", "Take free points"),
     paint    = tile("opp_paint_share", "Keep them out of the lane"),
     trans    = tile("opp_trans_rate", "Get back on defense"),
     g1 = 100 * w[["fg3a_rate"]],       g2 = 100 * (w[["isolation"]] + w[["ft_pct"]]),
+    g5 = 100 * (w[["oreb_pct"]] + w[["tov_pct"]]),
+    g6 = 100 * (w[["opp_oreb_pct"]] + w[["opp_tov_pct"]] + w[["two_for_one"]]),
+    g7 = 100 * (w[["opp_tov_pct"]] + w[["two_for_one"]]),
     g3 = 100 * w[["opp_paint_share"]], g4 = 100 * w[["opp_trans_rate"]],
     popups   = collapse(c(build_pillar_popups(), build_popups())),
     cards    = collapse(cards))
